@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шуин (ШКоинс / SHC) — Симулятор торгов</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #2ea043;
+      --green-hover: #3fb950;
+      --red: #da3633;
+      --red-hover: #f85149;
+      --accent: #58a6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .coin-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .coin-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      font-weight: 800;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .coin-name h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .coin-name span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .price-box {
+      text-align: right;
+    }
+
+    .current-price {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-change {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .up { color: var(--green-hover); }
+    .down { color: var(--red-hover); }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .news-ticker {
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      min-height: 46px;
+      transition: all 0.3s ease;
+    }
+
+    .news-ticker.pump {
+      background: rgba(46, 160, 67, 0.15);
+      border-color: var(--green);
+      color: #7ee787;
+    }
+
+    .news-ticker.dump {
+      background: rgba(218, 54, 51, 0.15);
+      border-color: var(--red);
+      color: #ffa198;
+    }
+
+    .chart-wrapper {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+      height: 310px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trade-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .trade-panel {
+        grid-template-columns: 1fr;
+      }
+      .price-box {
+        text-align: left;
+      }
+    }
+
+    .trade-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trade-box h3 {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .input-group input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      width: 100%;
+      outline: none;
+    }
+
+    .input-group span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quick-btns button {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .quick-btns button:active,
+    .quick-btns button:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .action-btn {
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-buy {
+      background: var(--green);
+    }
+    .btn-buy:active,
+    .btn-buy:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-sell {
+      background: var(--red);
+    }
+    .btn-sell:active,
+    .btn-sell:hover {
+      background: var(--red-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="coin-title">
+        <div class="coin-badge">Ш</div>
+        <div class="coin-name">
+          <h1>Шуин (ШКоинс)</h1>
+          <span>Тикер: SHC • Живой рынок</span>
+        </div>
+      </div>
+      <div class="price-box">
+        <div class="current-price" id="priceDisplay">0.5000 ₽</div>
+        <div class="price-change up" id="changeDisplay">+0.00% (старт 0.50 ₽)</div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Баланс (Рубли)</div>
+        <div class="stat-value" id="rubBalance">1 000.00 ₽</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Баланс (ШКоинс)</div>
+        <div class="stat-value" id="shcBalance">0.00 SHC</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Общий капитал</div>
+        <div class="stat-value" id="totalEquity">1 000.00 ₽</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Мин / Макс сессии</div>
+        <div class="stat-value" id="minMaxDisplay">0.5000 / 0.5000 ₽</div>
+      </div>
+    </div>
+
+    <div class="news-ticker" id="newsBox">
+      <span>📰</span>
+      <span id="newsText">Торги открыты! Стартовая цена Шуина (SHC) составляет 0.50 ₽.</span>
+    </div>
+
+    <div class="chart-wrapper">
+      <canvas id="priceChart"></canvas>
+    </div>
+
+    <div class="trade-panel">
+      <div class="trade-box">
+        <h3>Купить SHC (толкает курс вверх)</h3>
+        <div class="input-group">
+          <input type="number" id="buyInput" placeholder="Сумма в рублях" min="1" step="any" />
+          <span>RUB</span>
+        </div>
+        <div class="quick-btns">
+          <button onclick="setBuyPct(0.25)">25%</button>
+          <button onclick="setBuyPct(0.50)">50%</button>
+          <button onclick="setBuyPct(1.00)">100%</button>
+        </div>
+        <button class="action-btn btn-buy" onclick="buySHC()">Купить ШКоинс</button>
+      </div>
+
+      <div class="trade-box">
+        <h3>Продать SHC (давит курс вниз)</h3>
+        <div class="input-group">
+          <input type="number" id="sellInput" placeholder="Количество монет" min="0.01" step="any" />
+          <span>SHC</span>
+        </div>
+        <div class="quick-btns">
+          <button onclick="setSellPct(0.25)">25%</button>
+          <button onclick="setSellPct(0.50)">50%</button>
+          <button onclick="setSellPct(1.00)">100%</button>
+        </div>
+        <button class="action-btn btn-sell" onclick="sellSHC()">Продать ШКоинс</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const START_PRICE = 0.50;
+    let currentPrice = START_PRICE;
+    let minPrice = START_PRICE;
+    let maxPrice = START_PRICE;
+
+    let rubBalance = 1000.0;
+    let shcBalance = 0.0;
+
+    const maxPoints = 80;
+    let priceHistory = Array(maxPoints).fill(START_PRICE);
+
+    let activeTrend = 0;
+    let trendTicksLeft = 0;
+
+    const newsEvents = [
+      { text: "🚀 Крупный блогер упомянул Шуин в прямом эфире! Ажиотажный спрос!", trend: 0.035, ticks: 14, type: "pump" },
+      { text: "🔥 Листинг ШКоинса на новой криптобирже! Курс летит вверх!", trend: 0.045, ticks: 12, type: "pump" },
+      { text: "💎 Киты массово скупают SHC на низах!", trend: 0.025, ticks: 16, type: "pump" },
+      { text: "📉 Слухи о технических работах в сети Шуин. Инвесторы фиксируют прибыль.", trend: -0.03, ticks: 14, type: "dump" },
+      { text: "⚠️ Крупный держатель слил часть монет в стакан! Резкая просадка.", trend: -0.04, ticks: 11, type: "dump" },
+      { text: "🐻 Общая коррекция на крипторынке тянет ШКоинс вниз.", trend: -0.022, ticks: 16, type: "dump" }
+    ];
+
+    const canvas = document.getElementById("priceChart");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width - 28;
+      canvas.height = rect.height - 28;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function triggerRandomNews() {
+      const ev = newsEvents[Math.floor(Math.random() * newsEvents.length)];
+      activeTrend = ev.trend;
+      trendTicksLeft = ev.ticks;
+
+      const newsBox = document.getElementById("newsBox");
+      const newsText = document.getElementById("newsText");
+      newsBox.className = "news-ticker " + ev.type;
+      newsText.textContent = ev.text;
+    }
+
+    function updateMarket() {
+      let randomShock = (Math.random() - 0.495) * 0.06;
+      let trendEffect = 0;
+
+      if (trendTicksLeft > 0) {
+        trendEffect = activeTrend * (0.5 + Math.random());
+        trendTicksLeft--;
+        if (trendTicksLeft === 0) {
+          document.getElementById("newsBox").className = "news-ticker";
+        }
+      } else if (Math.random() < 0.045) {
+        triggerRandomNews();
+      }
+
+      currentPrice = currentPrice * (1 + randomShock + trendEffect);
+      if (currentPrice < 0.01) currentPrice = 0.01;
+
+      if (currentPrice < minPrice) minPrice = currentPrice;
+      if (currentPrice > maxPrice) maxPrice = currentPrice;
+
+      priceHistory.push(currentPrice);
+      if (priceHistory.length > maxPoints) {
+        priceHistory.shift();
+      }
+
+      updateUI();
+      drawChart();
+    }
+
+    function updateUI() {
+      const priceEl = document.getElementById("priceDisplay");
+      const changeEl = document.getElementById("changeDisplay");
+
+      priceEl.textContent = currentPrice.toFixed(4) + " ₽";
+
+      const pctChange = ((currentPrice - START_PRICE) / START_PRICE) * 100;
+      const sign = pctChange >= 0 ? "+" : "";
+      changeEl.textContent = `${sign}${pctChange.toFixed(2)}% (старт 0.50 ₽)`;
+      changeEl.className = "price-change " + (pctChange >= 0 ? "up" : "down");
+
+      document.getElementById("rubBalance").textContent = rubBalance.toFixed(2) + " ₽";
+      document.getElementById("shcBalance").textContent = shcBalance.toFixed(2) + " SHC";
+
+      const equity = rubBalance + shcBalance * currentPrice;
+      document.getElementById("totalEquity").textContent = equity.toFixed(2) + " ₽";
+      document.getElementById("minMaxDisplay").textContent = `${minPrice.toFixed(4)} / ${maxPrice.toFixed(4)} ₽`;
+    }
+
+    function drawChart() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const minVal = Math.min(...priceHistory) * 0.96;
+      const maxVal = Math.max(...priceHistory) * 1.04;
+      const range = maxVal - minVal || 0.01;
+
+      ctx.strokeStyle = "#21262d";
+      ctx.lineWidth = 1;
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = "#8b949e";
+
+      for (let i = 0; i <= 4; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+
+        const valLabel = (maxVal - (range / 4) * i).toFixed(4) + " ₽";
+        ctx.fillText(valLabel, 8, y + 12);
+      }
+
+      const isUp = currentPrice >= priceHistory[0];
+      const lineColor = isUp ? "#3fb950" : "#f85149";
+
+      ctx.beginPath();
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+
+      priceHistory.forEach((val, idx) => {
+        const x = (idx / (maxPoints - 1)) * w;
+        const y = h - ((val - minVal) / range) * h;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, isUp ? "rgba(63, 185, 80, 0.25)" : "rgba(248, 81, 73, 0.25)");
+      grad.addColorStop(1, "rgba(13, 17, 23, 0)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    function setBuyPct(pct) {
+      document.getElementById("buyInput").value = (rubBalance * pct).toFixed(2);
+    }
+
+    function setSellPct(pct) {
+      document.getElementById("sellInput").value = (shcBalance * pct).toFixed(2);
+    }
+
+    function buySHC() {
+      const amountRub = parseFloat(document.getElementById("buyInput").value);
+      if (isNaN(amountRub) || amountRub <= 0 || amountRub > rubBalance) {
+        alert("Недостаточно рублей или некорректная сумма!");
+        return;
+      }
+
+      const coinsBought = amountRub / currentPrice;
+      rubBalance -= amountRub;
+      shcBalance += coinsBought;
+
+      const impact = Math.min(amountRub / 4000, 0.15);
+      currentPrice *= (1 + impact);
+      if (currentPrice > maxPrice) maxPrice = currentPrice;
+
+      document.getElementById("buyInput").value = "";
+      updateUI();
+      drawChart();
+    }
+
+    function sellSHC() {
+      const coinsToSell = parseFloat(document.getElementById("sellInput").value);
+      if (isNaN(coinsToSell) || coinsToSell <= 0 || coinsToSell > shcBalance + 0.0001) {
+        alert("Недостаточно ШКоинсов или некорректное количество!");
+        return;
+      }
+
+      const actualSell = Math.min(coinsToSell, shcBalance);
+      const rubEarned = actualSell * currentPrice;
+
+      shcBalance -= actualSell;
+      rubBalance += rubEarned;
+
+      const impact = Math.min(rubEarned / 4000, 0.15);
+      currentPrice *= (1 - impact);
+      if (currentPrice < 0.01) currentPrice = 0.01;
+      if (currentPrice < minPrice) minPrice = currentPrice;
+
+      document.getElementById("sellInput").value = "";
+      updateUI();
+      drawChart();
+    }
+
+    updateUI();
+    drawChart();
+    setInterval(updateMarket, 600);
+  </script>
+</body>
+</html>

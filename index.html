@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Шуин (ШКоинс / SHC) — Симулятор торгов</title>
+  <title>Шуин (ШКоинс / SHC) — Биржевой симулятор PRO</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
+      --bg: #0b0e14;
+      --panel: #151a23;
+      --panel-light: #1e2532;
+      --border: #2a3241;
       --text: #e6edf3;
       --muted: #8b949e;
       --green: #2ea043;
@@ -16,6 +17,7 @@
       --red: #da3633;
       --red-hover: #f85149;
       --accent: #58a6ff;
+      --gold: #f59e0b;
     }
 
     * {
@@ -28,24 +30,25 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       justify-content: center;
     }
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
+    /* Шапка */
     .header {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -63,24 +66,38 @@
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #fff;
       font-weight: 800;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 20px;
       flex-shrink: 0;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
     }
 
     .coin-name h1 {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      font-size: 11px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
     }
 
     .coin-name span {
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .price-box {
@@ -88,22 +105,60 @@
     }
 
     .current-price {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
     .price-change {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
     }
 
     .up { color: var(--green-hover); }
     .down { color: var(--red-hover); }
 
+    /* Прогресс-бар звания */
+    .rank-progress-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rank-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rank-info strong {
+      color: var(--gold);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #3fb950);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Статистика */
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 10px;
     }
 
@@ -111,13 +166,13 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 10px 14px;
     }
 
     .stat-label {
       color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 4px;
+      font-size: 11px;
+      margin-bottom: 3px;
     }
 
     .stat-value {
@@ -126,16 +181,17 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Новости */
     .news-ticker {
       background: rgba(88, 166, 255, 0.1);
       border: 1px solid rgba(88, 166, 255, 0.3);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 14px;
-      min-height: 46px;
+      font-size: 13px;
+      min-height: 42px;
       transition: all 0.3s ease;
     }
 
@@ -151,13 +207,83 @@
       color: #ffa198;
     }
 
-    .chart-wrapper {
+    /* График и лента сделок */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .price-box {
+        text-align: left;
+      }
+    }
+
+    .chart-section {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--panel-light);
+      color: var(--text);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--red);
+      color: var(--red-hover);
+    }
+
+    .chart-wrapper {
       position: relative;
-      height: 310px;
+      height: 300px;
+      width: 100%;
     }
 
     canvas {
@@ -166,18 +292,55 @@
       display: block;
     }
 
+    /* Лента сделок китов */
+    .feed-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 364px;
+    }
+
+    .feed-panel h3 {
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .feed-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feed-item.buy { border-left: 3px solid var(--green); }
+    .feed-item.sell { border-left: 3px solid var(--red); }
+
+    /* Торговая панель */
     .trade-panel {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     @media (max-width: 640px) {
       .trade-panel {
         grid-template-columns: 1fr;
-      }
-      .price-box {
-        text-align: left;
       }
     }
 
@@ -185,15 +348,43 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .trade-box h3 {
       font-size: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .leverage-selector {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
       color: var(--muted);
+    }
+
+    .lev-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lev-btn.active {
+      background: rgba(88, 166, 255, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .input-group {
@@ -202,27 +393,27 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 9px 12px;
     }
 
     .input-group input {
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       width: 100%;
       outline: none;
     }
 
     .input-group span {
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
     }
 
     .quick-btns {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .quick-btns button {
@@ -230,10 +421,10 @@
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px;
+      padding: 7px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
     }
 
@@ -244,41 +435,67 @@
     }
 
     .action-btn {
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
       transition: background 0.2s;
     }
 
-    .btn-buy {
-      background: var(--green);
-    }
-    .btn-buy:active,
-    .btn-buy:hover {
-      background: var(--green-hover);
+    .btn-buy { background: var(--green); }
+    .btn-buy:active, .btn-buy:hover { background: var(--green-hover); }
+
+    .btn-sell { background: var(--red); }
+    .btn-sell:active, .btn-sell:hover { background: var(--red-hover); }
+
+    /* Активная фьючерсная позиция (Лонг/Шорт с плечом) */
+    .position-card {
+      background: var(--panel-light);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .btn-sell {
-      background: var(--red);
+    .position-card.active {
+      display: flex;
     }
-    .btn-sell:active,
-    .btn-sell:hover {
-      background: var(--red-hover);
+
+    .pos-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .close-pos-btn {
+      background: var(--accent);
+      color: #0b0e14;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Шапка -->
     <div class="header">
       <div class="coin-title">
         <div class="coin-badge">Ш</div>
         <div class="coin-name">
-          <h1>Шуин (ШКоинс)</h1>
-          <span>Тикер: SHC • Живой рынок</span>
+          <h1>Шуин (ШКоинс) <span class="rank-badge" id="rankBadge">Новичок</span></h1>
+          <span>Тикер: SHC • Биржа с плечом и ботами</span>
         </div>
       </div>
       <div class="price-box">
@@ -287,18 +504,30 @@
       </div>
     </div>
 
+    <!-- Прогресс-бар звания -->
+    <div class="rank-progress-wrap">
+      <div class="rank-info">
+        <span>Прогресс до звания: <strong id="nextRankName">Трейдер (250 ₽)</strong></span>
+        <span id="rankPctText">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="rankProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- Статистика -->
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Баланс (Рубли)</div>
-        <div class="stat-value" id="rubBalance">1 000.00 ₽</div>
+        <div class="stat-value" id="rubBalance">100.00 ₽</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Баланс (ШКоинс)</div>
+        <div class="stat-label">В монетах (Спот)</div>
         <div class="stat-value" id="shcBalance">0.00 SHC</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Общий капитал</div>
-        <div class="stat-value" id="totalEquity">1 000.00 ₽</div>
+        <div class="stat-value" id="totalEquity">100.00 ₽</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Мин / Макс сессии</div>
@@ -306,80 +535,207 @@
       </div>
     </div>
 
+    <!-- Новости -->
     <div class="news-ticker" id="newsBox">
       <span>📰</span>
-      <span id="newsText">Торги открыты! Стартовая цена Шуина (SHC) составляет 0.50 ₽.</span>
+      <span id="newsText">Добро пожаловать! Твой стартовый капитал: 100.00 ₽. Курс Шуина: 0.50 ₽.</span>
     </div>
 
-    <div class="chart-wrapper">
-      <canvas id="priceChart"></canvas>
+    <!-- Активная позиция с плечом (Лонг или Шорт) -->
+    <div class="position-card" id="positionCard">
+      <div class="pos-details">
+        <div>Тип: <strong id="posType">ЛОНГ x5</strong></div>
+        <div>Залог: <strong id="posMargin">0.00 ₽</strong></div>
+        <div>Вход: <strong id="posEntry">0.5000 ₽</strong></div>
+        <div>Ликвидация: <strong id="posLiq" style="color: var(--red-hover);">0.4000 ₽</strong></div>
+        <div>Прибыль (PnL): <strong id="posPnl">0.00 ₽ (0%)</strong></div>
+      </div>
+      <button class="close-pos-btn" onclick="closeMarginPosition()">Закрыть сделку</button>
     </div>
 
+    <!-- График + лента сделок -->
+    <div class="main-grid">
+      <div class="chart-section">
+        <div class="chart-controls">
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btnLineChart" onclick="setChartMode('line')">Линия</button>
+            <button class="toggle-btn" id="btnCandleChart" onclick="setChartMode('candle')">Японские свечи</button>
+          </div>
+          <button class="reset-btn" onclick="resetProgress()">Сбросить до 100 ₽</button>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="feed-panel">
+        <h3>🐋 Сделки на бирже (Live)</h3>
+        <div class="feed-list" id="feedList"></div>
+      </div>
+    </div>
+
+    <!-- Торговая панель -->
     <div class="trade-panel">
+      <!-- Спот: Покупка и Продажа монет -->
       <div class="trade-box">
-        <h3>Купить SHC (толкает курс вверх)</h3>
+        <h3>
+          <span>Спот-кошелёк (без плеча)</span>
+          <span style="font-size: 11px; color: var(--muted);" id="avgBuyLabel">Ср. вход: —</span>
+        </h3>
         <div class="input-group">
-          <input type="number" id="buyInput" placeholder="Сумма в рублях" min="1" step="any" />
+          <input type="number" id="spotInput" placeholder="Сумма в ₽ (покупка) или SHC (продажа)" min="0.01" step="any" />
+          <span>₽ / SHC</span>
+        </div>
+        <div class="quick-btns">
+          <button onclick="setSpotPct(0.25)">25%</button>
+          <button onclick="setSpotPct(0.50)">50%</button>
+          <button onclick="setSpotPct(1.00)">100%</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button class="action-btn btn-buy" onclick="buySpot()">Купить за ₽</button>
+          <button class="action-btn btn-sell" onclick="sellSpot()">Продать SHC</button>
+        </div>
+      </div>
+
+      <!-- Фьючерсы: Лонг и Шорт с плечом -->
+      <div class="trade-box">
+        <h3>
+          <span>Фьючерсы (Лонг / Шорт)</span>
+          <div class="leverage-selector">
+            <span>Плечо:</span>
+            <button class="lev-btn active" onclick="setLeverage(2, this)">x2</button>
+            <button class="lev-btn" onclick="setLeverage(5, this)">x5</button>
+            <button class="lev-btn" onclick="setLeverage(10, this)">x10</button>
+          </div>
+        </h3>
+        <div class="input-group">
+          <input type="number" id="marginInput" placeholder="Залог в рублях" min="1" step="any" />
           <span>RUB</span>
         </div>
         <div class="quick-btns">
-          <button onclick="setBuyPct(0.25)">25%</button>
-          <button onclick="setBuyPct(0.50)">50%</button>
-          <button onclick="setBuyPct(1.00)">100%</button>
+          <button onclick="setMarginPct(0.25)">25%</button>
+          <button onclick="setMarginPct(0.50)">50%</button>
+          <button onclick="setMarginPct(1.00)">100%</button>
         </div>
-        <button class="action-btn btn-buy" onclick="buySHC()">Купить ШКоинс</button>
-      </div>
-
-      <div class="trade-box">
-        <h3>Продать SHC (давит курс вниз)</h3>
-        <div class="input-group">
-          <input type="number" id="sellInput" placeholder="Количество монет" min="0.01" step="any" />
-          <span>SHC</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button class="action-btn btn-buy" onclick="openMarginPosition('LONG')">Лонг (Рост ↑)</button>
+          <button class="action-btn btn-sell" onclick="openMarginPosition('SHORT')">Шорт (Падение ↓)</button>
         </div>
-        <div class="quick-btns">
-          <button onclick="setSellPct(0.25)">25%</button>
-          <button onclick="setSellPct(0.50)">50%</button>
-          <button onclick="setSellPct(1.00)">100%</button>
-        </div>
-        <button class="action-btn btn-sell" onclick="sellSHC()">Продать ШКоинс</button>
       </div>
     </div>
   </div>
 
   <script>
     const START_PRICE = 0.50;
+    const DEFAULT_BALANCE = 100.0;
+    const STORAGE_KEY = "shkoins_pro_save_v1";
+
     let currentPrice = START_PRICE;
     let minPrice = START_PRICE;
     let maxPrice = START_PRICE;
 
-    let rubBalance = 1000.0;
+    let rubBalance = DEFAULT_BALANCE;
     let shcBalance = 0.0;
+    let avgBuyPrice = 0.0;
 
-    const maxPoints = 80;
+    let chartMode = "line";
+    let selectedLeverage = 2;
+
+    // Активная маржинальная позиция
+    let marginPos = null; // { side: 'LONG'|'SHORT', margin: number, leverage: number, entry: number, liq: number }
+
+    const maxPoints = 60;
     let priceHistory = Array(maxPoints).fill(START_PRICE);
+    let candleHistory = []; // { open, high, low, close }
+    let tickCounter = 0;
+    let currentCandle = { open: START_PRICE, high: START_PRICE, low: START_PRICE, close: START_PRICE };
 
     let activeTrend = 0;
     let trendTicksLeft = 0;
 
-    const newsEvents = [
-      { text: "🚀 Крупный блогер упомянул Шуин в прямом эфире! Ажиотажный спрос!", trend: 0.035, ticks: 14, type: "pump" },
-      { text: "🔥 Листинг ШКоинса на новой криптобирже! Курс летит вверх!", trend: 0.045, ticks: 12, type: "pump" },
-      { text: "💎 Киты массово скупают SHC на низах!", trend: 0.025, ticks: 16, type: "pump" },
-      { text: "📉 Слухи о технических работах в сети Шуин. Инвесторы фиксируют прибыль.", trend: -0.03, ticks: 14, type: "dump" },
-      { text: "⚠️ Крупный держатель слил часть монет в стакан! Резкая просадка.", trend: -0.04, ticks: 11, type: "dump" },
-      { text: "🐻 Общая коррекция на крипторынке тянет ШКоинс вниз.", trend: -0.022, ticks: 16, type: "dump" }
+    const ranks = [
+      { name: "Новичок", min: 0, next: 250 },
+      { name: "Трейдер", min: 250, next: 1000 },
+      { name: "Акула рынка", min: 1000, next: 5000 },
+      { name: "Крипто-кит", min: 5000, next: 25000 },
+      { name: "Властелин Шуина", min: 25000, next: 100000 }
     ];
+
+    const botNames = ["Кит_777", "CryptoWolf", "Satoshi_RU", "МамкинИнвестор", "ХомякПро", "WhaleAlert", "BullRunner", "BearTrap"];
+
+    const newsEvents = [
+      { text: "🚀 Крупный блогер купил Шуин в прямом эфире! Ажиотажный спрос!", trend: 0.035, ticks: 14, type: "pump" },
+      { text: "🔥 Листинг ШКоинса на топовой бирже! Курс летит в космос!", trend: 0.045, ticks: 12, type: "pump" },
+      { text: "💎 Киты массово скупают SHC на низах!", trend: 0.025, ticks: 15, type: "pump" },
+      { text: "📉 Слухи о технических работах в сети Шуин. Инвесторы фиксируют прибыль.", trend: -0.03, ticks: 14, type: "dump" },
+      { text: "⚠️ Крупный держатель слил монеты в стакан! Резкая просадка.", trend: -0.04, ticks: 11, type: "dump" },
+      { text: "🐻 Общая коррекция на крипторынке тянет ШКоинс вниз.", trend: -0.022, ticks: 15, type: "dump" }
+    ];
+
+    // Загрузка сохранения для каждого нового/вернувшегося пользователя
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (typeof data.rubBalance === "number") rubBalance = data.rubBalance;
+          if (typeof data.shcBalance === "number") shcBalance = data.shcBalance;
+          if (typeof data.avgBuyPrice === "number") avgBuyPrice = data.avgBuyPrice;
+          if (data.marginPos) marginPos = data.marginPos;
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          rubBalance,
+          shcBalance,
+          avgBuyPrice,
+          marginPos
+        }));
+      } catch (e) {}
+    }
+
+    function resetProgress() {
+      if (!confirm("Сбросить прогресс и начать заново со 100 ₽?")) return;
+      rubBalance = DEFAULT_BALANCE;
+      shcBalance = 0.0;
+      avgBuyPrice = 0.0;
+      marginPos = null;
+      saveProgress();
+      updateUI();
+      drawChart();
+    }
+
+    // Инициализация свечей
+    for (let i = 0; i < 35; i++) {
+      candleHistory.push({ open: START_PRICE, high: START_PRICE, low: START_PRICE, close: START_PRICE });
+    }
 
     const canvas = document.getElementById("priceChart");
     const ctx = canvas.getContext("2d");
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width - 28;
-      canvas.height = rect.height - 28;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
+
+    function addFeedItem(actor, side, amountRub, isUser = false) {
+      const list = document.getElementById("feedList");
+      const item = document.createElement("div");
+      item.className = "feed-item " + (side === "BUY" ? "buy" : "sell");
+      const actionText = side === "BUY" ? "Купил" : "Продал";
+      const nameStyle = isUser ? "color: var(--gold); font-weight: 700;" : "";
+      item.innerHTML = `<span style="${nameStyle}">${actor}</span><span>${actionText} на ${amountRub.toFixed(1)} ₽</span>`;
+      list.prepend(item);
+      if (list.children.length > 14) {
+        list.removeChild(list.lastChild);
+      }
+    }
 
     function triggerRandomNews() {
       const ev = newsEvents[Math.floor(Math.random() * newsEvents.length)];
@@ -393,7 +749,7 @@
     }
 
     function updateMarket() {
-      let randomShock = (Math.random() - 0.495) * 0.06;
+      let randomShock = (Math.random() - 0.495) * 0.055;
       let trendEffect = 0;
 
       if (trendTicksLeft > 0) {
@@ -406,38 +762,122 @@
         triggerRandomNews();
       }
 
-      currentPrice = currentPrice * (1 + randomShock + trendEffect);
+      // Случайные сделки ботов-китов
+      let botImpact = 0;
+      if (Math.random() < 0.35) {
+        const bot = botNames[Math.floor(Math.random() * botNames.length)];
+        const isBuy = Math.random() > 0.48;
+        const botRub = 15 + Math.random() * 280;
+        botImpact = (isBuy ? 1 : -1) * Math.min(botRub / 8000, 0.035);
+        addFeedItem(bot, isBuy ? "BUY" : "SELL", botRub, false);
+      }
+
+      currentPrice = currentPrice * (1 + randomShock + trendEffect + botImpact);
       if (currentPrice < 0.01) currentPrice = 0.01;
 
       if (currentPrice < minPrice) minPrice = currentPrice;
       if (currentPrice > maxPrice) maxPrice = currentPrice;
 
+      // Обновление истории линии
       priceHistory.push(currentPrice);
-      if (priceHistory.length > maxPoints) {
-        priceHistory.shift();
+      if (priceHistory.length > maxPoints) priceHistory.shift();
+
+      // Обновление японских свечей (1 свеча = 4 тика)
+      currentCandle.close = currentPrice;
+      if (currentPrice > currentCandle.high) currentCandle.high = currentPrice;
+      if (currentPrice < currentCandle.low) currentCandle.low = currentPrice;
+
+      tickCounter++;
+      if (tickCounter >= 4) {
+        candleHistory.push({ ...currentCandle });
+        if (candleHistory.length > 35) candleHistory.shift();
+        currentCandle = { open: currentPrice, high: currentPrice, low: currentPrice, close: currentPrice };
+        tickCounter = 0;
       }
 
+      checkMarginLiquidation();
       updateUI();
       drawChart();
     }
 
-    function updateUI() {
-      const priceEl = document.getElementById("priceDisplay");
-      const changeEl = document.getElementById("changeDisplay");
+    function calcMarginPnL() {
+      if (!marginPos) return 0;
+      const pctMove = (currentPrice - marginPos.entry) / marginPos.entry;
+      const direction = marginPos.side === "LONG" ? 1 : -1;
+      return marginPos.margin * marginPos.leverage * pctMove * direction;
+    }
 
-      priceEl.textContent = currentPrice.toFixed(4) + " ₽";
+    function checkMarginLiquidation() {
+      if (!marginPos) return;
+      const pnl = calcMarginPnL();
+      if (pnl <= -marginPos.margin * 0.92) {
+        const lost = marginPos.margin;
+        marginPos = null;
+        saveProgress();
+        const newsBox = document.getElementById("newsBox");
+        newsBox.className = "news-ticker dump";
+        document.getElementById("newsText").textContent = `💥 ЛИКВИДАЦИЯ! Ваша фьючерсная позиция сгорела (-${lost.toFixed(2)} ₽).`;
+      }
+    }
+
+    function updateUI() {
+      document.getElementById("priceDisplay").textContent = currentPrice.toFixed(4) + " ₽";
 
       const pctChange = ((currentPrice - START_PRICE) / START_PRICE) * 100;
       const sign = pctChange >= 0 ? "+" : "";
+      const changeEl = document.getElementById("changeDisplay");
       changeEl.textContent = `${sign}${pctChange.toFixed(2)}% (старт 0.50 ₽)`;
       changeEl.className = "price-change " + (pctChange >= 0 ? "up" : "down");
 
       document.getElementById("rubBalance").textContent = rubBalance.toFixed(2) + " ₽";
       document.getElementById("shcBalance").textContent = shcBalance.toFixed(2) + " SHC";
 
-      const equity = rubBalance + shcBalance * currentPrice;
+      const posCard = document.getElementById("positionCard");
+      let posEquity = 0;
+
+      if (marginPos) {
+        posCard.classList.add("active");
+        const pnl = calcMarginPnL();
+        posEquity = Math.max(0, marginPos.margin + pnl);
+        const pnlPct = (pnl / marginPos.margin) * 100;
+
+        document.getElementById("posType").textContent = `${marginPos.side === "LONG" ? "ЛОНГ" : "ШОРТ"} x${marginPos.leverage}`;
+        document.getElementById("posType").style.color = marginPos.side === "LONG" ? "var(--green-hover)" : "var(--red-hover)";
+        document.getElementById("posMargin").textContent = marginPos.margin.toFixed(2) + " ₽";
+        document.getElementById("posEntry").textContent = marginPos.entry.toFixed(4) + " ₽";
+        document.getElementById("posLiq").textContent = marginPos.liq.toFixed(4) + " ₽";
+
+        const pnlEl = document.getElementById("posPnl");
+        pnlEl.textContent = `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} ₽ (${pnlPct.toFixed(1)}%)`;
+        pnlEl.style.color = pnl >= 0 ? "var(--green-hover)" : "var(--red-hover)";
+      } else {
+        posCard.classList.remove("active");
+      }
+
+      const equity = rubBalance + shcBalance * currentPrice + posEquity;
       document.getElementById("totalEquity").textContent = equity.toFixed(2) + " ₽";
       document.getElementById("minMaxDisplay").textContent = `${minPrice.toFixed(4)} / ${maxPrice.toFixed(4)} ₽`;
+
+      const avgLabel = document.getElementById("avgBuyLabel");
+      avgLabel.textContent = shcBalance > 0.001 ? `Ср. вход: ${avgBuyPrice.toFixed(4)} ₽` : "Ср. вход: —";
+
+      // Обновление звания
+      let currentRank = ranks[0];
+      for (let r of ranks) {
+        if (equity >= r.min) currentRank = r;
+      }
+      document.getElementById("rankBadge").textContent = currentRank.name;
+      document.getElementById("nextRankName").textContent = `${currentRank.name} → цель ${currentRank.next} ₽`;
+      const progress = Math.min(100, Math.max(0, ((equity - currentRank.min) / (currentRank.next - currentRank.min)) * 100));
+      document.getElementById("rankProgressFill").style.width = progress + "%";
+      document.getElementById("rankPctText").textContent = progress.toFixed(0) + "%";
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode;
+      document.getElementById("btnLineChart").classList.toggle("active", mode === "line");
+      document.getElementById("btnCandleChart").classList.toggle("active", mode === "candle");
+      drawChart();
     }
 
     function drawChart() {
@@ -445,11 +885,24 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const minVal = Math.min(...priceHistory) * 0.96;
-      const maxVal = Math.max(...priceHistory) * 1.04;
+      let allValues = [];
+      if (chartMode === "line") {
+        allValues = [...priceHistory];
+      } else {
+        const list = [...candleHistory, currentCandle];
+        list.forEach(c => { allValues.push(c.high, c.low); });
+      }
+      if (shcBalance > 0.001 && avgBuyPrice > 0) allValues.push(avgBuyPrice);
+      if (marginPos) allValues.push(marginPos.entry);
+
+      const minVal = Math.min(...allValues) * 0.97;
+      const maxVal = Math.max(...allValues) * 1.03;
       const range = maxVal - minVal || 0.01;
 
-      ctx.strokeStyle = "#21262d";
+      const getY = (val) => h - ((val - minVal) / range) * h;
+
+      // Сетка
+      ctx.strokeStyle = "#1e2532";
       ctx.lineWidth = 1;
       ctx.font = "11px sans-serif";
       ctx.fillStyle = "#8b949e";
@@ -462,89 +915,229 @@
         ctx.stroke();
 
         const valLabel = (maxVal - (range / 4) * i).toFixed(4) + " ₽";
-        ctx.fillText(valLabel, 8, y + 12);
+        ctx.fillText(valLabel, 6, y + 12);
       }
 
-      const isUp = currentPrice >= priceHistory[0];
-      const lineColor = isUp ? "#3fb950" : "#f85149";
+      if (chartMode === "line") {
+        const isUp = currentPrice >= priceHistory[0];
+        const lineColor = isUp ? "#3fb950" : "#f85149";
 
-      ctx.beginPath();
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = "round";
 
-      priceHistory.forEach((val, idx) => {
-        const x = (idx / (maxPoints - 1)) * w;
-        const y = h - ((val - minVal) / range) * h;
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
+        priceHistory.forEach((val, idx) => {
+          const x = (idx / (maxPoints - 1)) * w;
+          const y = getY(val);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
 
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, isUp ? "rgba(63, 185, 80, 0.25)" : "rgba(248, 81, 73, 0.25)");
-      grad.addColorStop(1, "rgba(13, 17, 23, 0)");
-      ctx.fillStyle = grad;
-      ctx.fill();
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, isUp ? "rgba(63, 185, 80, 0.25)" : "rgba(248, 81, 73, 0.25)");
+        grad.addColorStop(1, "rgba(11, 14, 20, 0)");
+        ctx.fillStyle = grad;
+        ctx.fill();
+      } else {
+        const list = [...candleHistory, currentCandle];
+        const candleW = (w / list.length) * 0.65;
+
+        list.forEach((c, idx) => {
+          const x = (idx + 0.5) * (w / list.length);
+          const isGreen = c.close >= c.open;
+          ctx.strokeStyle = isGreen ? "#3fb950" : "#f85149";
+          ctx.fillStyle = isGreen ? "#3fb950" : "#f85149";
+
+          // Фитиль
+          ctx.beginPath();
+          ctx.moveTo(x, getY(c.high));
+          ctx.lineTo(x, getY(c.low));
+          ctx.stroke();
+
+          // Тело свечи
+          const topY = getY(Math.max(c.open, c.close));
+          const botY = getY(Math.min(c.open, c.close));
+          const bodyH = Math.max(2, botY - topY);
+          ctx.fillRect(x - candleW / 2, topY, candleW, bodyH);
+        });
+      }
+
+      // Линия средней цены покупки (Спот)
+      if (shcBalance > 0.001 && avgBuyPrice > 0) {
+        const yAvg = getY(avgBuyPrice);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, yAvg);
+        ctx.lineTo(w, yAvg);
+        ctx.stroke();
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillText(`Вход спот: ${avgBuyPrice.toFixed(4)} ₽`, w - 140, yAvg - 5);
+        ctx.restore();
+      }
+
+      // Линия входа фьючерса
+      if (marginPos) {
+        const yPos = getY(marginPos.entry);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#58a6ff";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, yPos);
+        ctx.lineTo(w, yPos);
+        ctx.stroke();
+        ctx.fillStyle = "#58a6ff";
+        ctx.fillText(`${marginPos.side} x${marginPos.leverage}: ${marginPos.entry.toFixed(4)} ₽`, w - 150, yPos - 5);
+        ctx.restore();
+      }
     }
 
-    function setBuyPct(pct) {
-      document.getElementById("buyInput").value = (rubBalance * pct).toFixed(2);
+    function setSpotPct(pct) {
+      if (rubBalance >= 0.01) {
+        document.getElementById("spotInput").value = (rubBalance * pct).toFixed(2);
+      } else if (shcBalance > 0) {
+        document.getElementById("spotInput").value = (shcBalance * pct).toFixed(2);
+      }
     }
 
-    function setSellPct(pct) {
-      document.getElementById("sellInput").value = (shcBalance * pct).toFixed(2);
-    }
-
-    function buySHC() {
-      const amountRub = parseFloat(document.getElementById("buyInput").value);
-      if (isNaN(amountRub) || amountRub <= 0 || amountRub > rubBalance) {
-        alert("Недостаточно рублей или некорректная сумма!");
+    function buySpot() {
+      const amountRub = parseFloat(document.getElementById("spotInput").value);
+      if (isNaN(amountRub) || amountRub <= 0 || amountRub > rubBalance + 0.001) {
+        alert("Недостаточно рублей или неверная сумма!");
         return;
       }
+      const actualRub = Math.min(amountRub, rubBalance);
+      const coinsBought = actualRub / currentPrice;
 
-      const coinsBought = amountRub / currentPrice;
-      rubBalance -= amountRub;
+      const totalCost = shcBalance * avgBuyPrice + actualRub;
       shcBalance += coinsBought;
+      avgBuyPrice = totalCost / shcBalance;
+      rubBalance -= actualRub;
 
-      const impact = Math.min(amountRub / 4000, 0.15);
+      // Влияние на курс
+      const impact = Math.min(actualRub / 1500, 0.14);
       currentPrice *= (1 + impact);
       if (currentPrice > maxPrice) maxPrice = currentPrice;
 
-      document.getElementById("buyInput").value = "";
+      addFeedItem("Вы (Спот)", "BUY", actualRub, true);
+      document.getElementById("spotInput").value = "";
+      saveProgress();
       updateUI();
       drawChart();
     }
 
-    function sellSHC() {
-      const coinsToSell = parseFloat(document.getElementById("sellInput").value);
-      if (isNaN(coinsToSell) || coinsToSell <= 0 || coinsToSell > shcBalance + 0.0001) {
-        alert("Недостаточно ШКоинсов или некорректное количество!");
+    function sellSpot() {
+      let val = parseFloat(document.getElementById("spotInput").value);
+      if (isNaN(val) || val <= 0) {
+        // Если поле пустое, продаём все монеты
+        if (shcBalance > 0) val = shcBalance;
+        else { alert("У вас нет монет SHC для продажи!"); return; }
+      }
+      if (val > shcBalance + 0.001) {
+        alert("Недостаточно монет SHC!");
         return;
       }
 
-      const actualSell = Math.min(coinsToSell, shcBalance);
+      const actualSell = Math.min(val, shcBalance);
       const rubEarned = actualSell * currentPrice;
 
       shcBalance -= actualSell;
+      if (shcBalance < 0.0001) {
+        shcBalance = 0;
+        avgBuyPrice = 0;
+      }
       rubBalance += rubEarned;
 
-      const impact = Math.min(rubEarned / 4000, 0.15);
+      const impact = Math.min(rubEarned / 1500, 0.14);
       currentPrice *= (1 - impact);
       if (currentPrice < 0.01) currentPrice = 0.01;
       if (currentPrice < minPrice) minPrice = currentPrice;
 
-      document.getElementById("sellInput").value = "";
+      addFeedItem("Вы (Спот)", "SELL", rubEarned, true);
+      document.getElementById("spotInput").value = "";
+      saveProgress();
       updateUI();
       drawChart();
     }
 
+    function setLeverage(lev, btn) {
+      selectedLeverage = lev;
+      document.querySelectorAll(".lev-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function setMarginPct(pct) {
+      document.getElementById("marginInput").value = (rubBalance * pct).toFixed(2);
+    }
+
+    function openMarginPosition(side) {
+      if (marginPos) {
+        alert("Сначала закройте текущую фьючерсную сделку!");
+        return;
+      }
+      const margin = parseFloat(document.getElementById("marginInput").value);
+      if (isNaN(margin) || margin < 1 || margin > rubBalance + 0.001) {
+        alert("Введите корректный залог (минимум 1 ₽, не больше баланса)!");
+        return;
+      }
+
+      const actualMargin = Math.min(margin, rubBalance);
+      rubBalance -= actualMargin;
+
+      const liqDistance = 0.92 / selectedLeverage;
+      const liqPrice = side === "LONG"
+        ? currentPrice * (1 - liqDistance)
+        : currentPrice * (1 + liqDistance);
+
+      marginPos = {
+        side,
+        margin: actualMargin,
+        leverage: selectedLeverage,
+        entry: currentPrice,
+        liq: Math.max(0.001, liqPrice)
+      };
+
+      // Влияние плеча на курс
+      const volume = actualMargin * selectedLeverage;
+      const impact = Math.min(volume / 2500, 0.15);
+      currentPrice *= side === "LONG" ? (1 + impact) : (1 - impact);
+      if (currentPrice < 0.01) currentPrice = 0.01;
+
+      addFeedItem(`Вы (${side} x${selectedLeverage})`, side === "LONG" ? "BUY" : "SELL", volume, true);
+      document.getElementById("marginInput").value = "";
+      saveProgress();
+      updateUI();
+      drawChart();
+    }
+
+    function closeMarginPosition() {
+      if (!marginPos) return;
+      const pnl = calcMarginPnL();
+      const returned = Math.max(0, marginPos.margin + pnl);
+      rubBalance += returned;
+
+      const volume = marginPos.margin * marginPos.leverage;
+      addFeedItem(`Вы (Закрытие)`, marginPos.side === "LONG" ? "SELL" : "BUY", volume, true);
+
+      marginPos = null;
+      saveProgress();
+      updateUI();
+      drawChart();
+    }
+
+    // Старт
+    loadSave();
     updateUI();
     drawChart();
-    setInterval(updateMarket, 600);
+    setInterval(updateMarket, 650);
   </script>
 </body>
 </html>

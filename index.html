@@ -43,7 +43,6 @@
       gap: 12px;
     }
 
-    /* Шапка */
     .header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -131,7 +130,6 @@
     .up { color: var(--green-hover); }
     .down { color: var(--red-hover); }
 
-    /* Прогресс-бар звания */
     .rank-progress-wrap {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -168,7 +166,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Статистика */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -194,7 +191,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Новости */
     .news-ticker {
       background: rgba(88, 166, 255, 0.1);
       border: 1px solid rgba(88, 166, 255, 0.3);
@@ -220,7 +216,6 @@
       color: #ffa198;
     }
 
-    /* График и лента сделок */
     .main-grid {
       display: grid;
       grid-template-columns: 1fr 260px;
@@ -305,7 +300,6 @@
       display: block;
     }
 
-    /* Лента сделок китов */
     .feed-panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -344,7 +338,6 @@
     .feed-item.buy { border-left: 3px solid var(--green); }
     .feed-item.sell { border-left: 3px solid var(--red); }
 
-    /* Торговая панель */
     .trade-panel {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -464,7 +457,6 @@
     .btn-sell { background: var(--red); }
     .btn-sell:active, .btn-sell:hover { background: var(--red-hover); }
 
-    /* Активная фьючерсная позиция */
     .position-card {
       background: var(--panel-light);
       border: 1px solid var(--accent);
@@ -502,7 +494,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Шапка -->
     <div class="header">
       <div class="coin-title">
         <div class="coin-badge">Ш</div>
@@ -521,7 +512,6 @@
       </div>
     </div>
 
-    <!-- Прогресс-бар звания -->
     <div class="rank-progress-wrap">
       <div class="rank-info">
         <span>Прогресс до звания: <strong id="nextRankName">Новичок → цель 250 ₽</strong></span>
@@ -532,7 +522,6 @@
       </div>
     </div>
 
-    <!-- Статистика -->
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Баланс (Рубли)</div>
@@ -552,13 +541,11 @@
       </div>
     </div>
 
-    <!-- Новости -->
     <div class="news-ticker" id="newsBox">
       <span>📰</span>
       <span id="newsText">Рынок синхронизирован по мировому времени. У всех игроков одинаковый курс!</span>
     </div>
 
-    <!-- Активная позиция с плечом -->
     <div class="position-card" id="positionCard">
       <div class="pos-details">
         <div>Тип: <strong id="posType">ЛОНГ x5</strong></div>
@@ -570,7 +557,6 @@
       <button class="close-pos-btn" onclick="closeMarginPosition()">Закрыть сделку</button>
     </div>
 
-    <!-- График + лента сделок -->
     <div class="main-grid">
       <div class="chart-section">
         <div class="chart-controls">
@@ -591,9 +577,7 @@
       </div>
     </div>
 
-    <!-- Торговая панель -->
     <div class="trade-panel">
-      <!-- Спот -->
       <div class="trade-box">
         <h3>
           <span>Спот-кошелёк (без плеча)</span>
@@ -614,7 +598,6 @@
         </div>
       </div>
 
-      <!-- Фьючерсы -->
       <div class="trade-box">
         <h3>
           <span>Фьючерсы (Лонг / Шорт)</span>
@@ -645,7 +628,7 @@
   <script>
     const BASE_PRICE = 0.50;
     const DEFAULT_BALANCE = 100.0;
-    const STORAGE_KEY = "shkoins_sync_save_v1";
+    const STORAGE_KEY = "shkoins_sync_save_v2";
 
     let currentPrice = BASE_PRICE;
     let rubBalance = DEFAULT_BALANCE;
@@ -681,7 +664,6 @@
       { text: "🐻 Общая коррекция на крипторынке тянет ШКоинс вниз.", power: -0.26, type: "dump" }
     ];
 
-    // Детерминированный генератор чисел по номеру секунды (одинаковый на всех устройствах)
     function detHash(n) {
       const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453123;
       return x - Math.floor(x);
@@ -696,14 +678,12 @@
       return a + (b - a) * smooth;
     }
 
-    // Проверка активной мировой новости для конкретной секунды
     function getNewsAtSecond(sec) {
       const block = Math.floor(sec / 75);
       const offset = sec - block * 75;
       if (detHash(block * 91 + 17) < 0.55 && offset >= 8 && offset <= 38) {
         const idx = Math.floor(detHash(block * 37 + 5) * newsEvents.length);
         const ev = newsEvents[idx];
-        // Плавный колокол импульса новости
         const progress = (offset - 8) / 30;
         const envelope = Math.sin(progress * Math.PI);
         return { event: ev, impulse: ev.power * envelope };
@@ -711,7 +691,6 @@
       return { event: null, impulse: 0 };
     }
 
-    // Расчёт единой цены Шуина для любой мировой секунды (UTC)
     function getGlobalPriceAtSecond(sec) {
       const macro = smoothNoise(sec, 240) * 0.42;
       const medium = smoothNoise(sec + 10000, 35) * 0.26;
@@ -724,7 +703,6 @@
       return Math.max(0.01, Number(price.toFixed(4)));
     }
 
-    // Детерминированная сделка бота на конкретной секунде
     function getBotTradeAtSecond(sec) {
       if (detHash(sec * 13 + 7) < 0.42) {
         const bot = botNames[Math.floor(detHash(sec * 19 + 3) * botNames.length)];
@@ -807,14 +785,12 @@
       if (nowSec === lastRenderedSecond) return;
       lastRenderedSecond = nowSec;
 
-      // Строим последние 60 секунд графика по мировому времени
       priceHistory = [];
       for (let s = nowSec - maxPoints + 1; s <= nowSec; s++) {
         priceHistory.push(getGlobalPriceAtSecond(s));
       }
       currentPrice = priceHistory[priceHistory.length - 1];
 
-      // Строим 30 японских свечей (по 4 секунды на свечу)
       candleHistory = [];
       const currentBucket = Math.floor(nowSec / 4);
       for (let b = currentBucket - 29; b <= currentBucket; b++) {
@@ -833,7 +809,6 @@
         candleHistory.push({ open: o, high: h, low: l, close: c });
       }
 
-      // Обновление мировой новости
       const newsData = getNewsAtSecond(nowSec);
       const newsBox = document.getElementById("newsBox");
       const newsText = document.getElementById("newsText");
@@ -913,7 +888,6 @@
       const avgLabel = document.getElementById("avgBuyLabel");
       avgLabel.textContent = shcBalance > 0.001 ? `Ср. вход: ${avgBuyPrice.toFixed(4)} ₽` : "Ср. вход: —";
 
-      // Обновление звания
       let currentRank = ranks[0];
       for (let r of ranks) {
         if (equity >= r.min) currentRank = r;
@@ -953,7 +927,6 @@
 
       const getY = (val) => h - ((val - minVal) / range) * h;
 
-      // Сетка
       ctx.strokeStyle = "#1e2532";
       ctx.lineWidth = 1;
       ctx.font = "11px sans-serif";
@@ -1016,7 +989,6 @@
         });
       }
 
-      // Линия средней цены покупки (Спот)
       if (shcBalance > 0.001 && avgBuyPrice > 0) {
         const yAvg = getY(avgBuyPrice);
         ctx.save();
@@ -1032,7 +1004,6 @@
         ctx.restore();
       }
 
-      // Линия входа фьючерса
       if (marginPos) {
         const yPos = getY(marginPos.entry);
         ctx.save();
@@ -1170,7 +1141,6 @@
       drawChart();
     }
 
-    // Старт и синхронизация каждые 250 мс
     loadSave();
     syncWithWorldClock();
     setInterval(syncWithWorldClock, 250);

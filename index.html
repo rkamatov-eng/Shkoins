@@ -273,19 +273,13 @@
       color: var(--text);
     }
 
-    .reset-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 10px;
+    .hardcore-tag {
       font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
       border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .reset-btn:hover {
-      border-color: var(--red);
-      color: var(--red-hover);
     }
 
     .chart-wrapper {
@@ -337,6 +331,7 @@
 
     .feed-item.buy { border-left: 3px solid var(--green); }
     .feed-item.sell { border-left: 3px solid var(--red); }
+    .feed-item.transfer { border-left: 3px solid var(--accent); }
 
     .trade-panel {
       display: grid;
@@ -366,6 +361,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .leverage-selector {
@@ -400,13 +397,14 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 12px;
+      gap: 8px;
     }
 
     .input-group input {
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       width: 100%;
       outline: none;
     }
@@ -415,6 +413,7 @@
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     .quick-btns {
@@ -457,6 +456,106 @@
     .btn-sell { background: var(--red); }
     .btn-sell:active, .btn-sell:hover { background: var(--red-hover); }
 
+    .btn-blue { background: #1f6feb; }
+    .btn-blue:active, .btn-blue:hover { background: #388bfd; }
+
+    /* Блок переводов без комиссии */
+    .transfer-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .transfer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .transfer-header h3 {
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zero-fee-badge {
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.4);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .transfer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .transfer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .transfer-card {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .transfer-card h4 {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .code-output {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .code-output.active {
+      display: flex;
+    }
+
+    .code-text {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--gold);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .copy-code-btn {
+      background: rgba(88, 166, 255, 0.2);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Активная фьючерсная позиция */
     .position-card {
       background: var(--panel-light);
       border: 1px solid var(--accent);
@@ -494,6 +593,7 @@
 </head>
 <body>
   <div class="container">
+    <!-- Шапка -->
     <div class="header">
       <div class="coin-title">
         <div class="coin-badge">Ш</div>
@@ -503,7 +603,7 @@
             <span class="sync-badge">● LIVE Синхронизация</span>
             <span class="rank-badge" id="rankBadge">Новичок</span>
           </h1>
-          <span class="sub">Тикер: SHC • Единый курс для всех игроков в реальном времени</span>
+          <span class="sub">Тикер: SHC • Хардкор-режим: 100 ₽ на старте, без сброса</span>
         </div>
       </div>
       <div class="price-box">
@@ -512,6 +612,7 @@
       </div>
     </div>
 
+    <!-- Прогресс-бар звания -->
     <div class="rank-progress-wrap">
       <div class="rank-info">
         <span>Прогресс до звания: <strong id="nextRankName">Новичок → цель 250 ₽</strong></span>
@@ -522,6 +623,7 @@
       </div>
     </div>
 
+    <!-- Статистика -->
     <div class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Баланс (Рубли)</div>
@@ -541,11 +643,13 @@
       </div>
     </div>
 
+    <!-- Новости -->
     <div class="news-ticker" id="newsBox">
       <span>📰</span>
       <span id="newsText">Рынок синхронизирован по мировому времени. У всех игроков одинаковый курс!</span>
     </div>
 
+    <!-- Активная позиция с плечом -->
     <div class="position-card" id="positionCard">
       <div class="pos-details">
         <div>Тип: <strong id="posType">ЛОНГ x5</strong></div>
@@ -557,6 +661,7 @@
       <button class="close-pos-btn" onclick="closeMarginPosition()">Закрыть сделку</button>
     </div>
 
+    <!-- График + лента сделок -->
     <div class="main-grid">
       <div class="chart-section">
         <div class="chart-controls">
@@ -564,7 +669,7 @@
             <button class="toggle-btn active" id="btnLineChart" onclick="setChartMode('line')">Линия</button>
             <button class="toggle-btn" id="btnCandleChart" onclick="setChartMode('candle')">Японские свечи</button>
           </div>
-          <button class="reset-btn" onclick="resetProgress()">Сбросить кошелёк до 100 ₽</button>
+          <span class="hardcore-tag">🔒 Безвозвратный баланс (сброс отключён)</span>
         </div>
         <div class="chart-wrapper">
           <canvas id="priceChart"></canvas>
@@ -577,7 +682,9 @@
       </div>
     </div>
 
+    <!-- Торговая панель -->
     <div class="trade-panel">
+      <!-- Спот -->
       <div class="trade-box">
         <h3>
           <span>Спот-кошелёк (без плеча)</span>
@@ -598,6 +705,7 @@
         </div>
       </div>
 
+      <!-- Фьючерсы -->
       <div class="trade-box">
         <h3>
           <span>Фьючерсы (Лонг / Шорт)</span>
@@ -623,12 +731,56 @@
         </div>
       </div>
     </div>
+
+    <!-- Переводы между игроками без комиссии -->
+    <div class="transfer-section">
+      <div class="transfer-header">
+        <h3>💸 Переводы между игроками <span class="zero-fee-badge">Комиссия 0%</span></h3>
+        <span style="font-size: 12px; color: var(--muted);">Мгновенная передача средств через чек-код</span>
+      </div>
+
+      <div class="transfer-grid">
+        <!-- Отправить -->
+        <div class="transfer-card">
+          <h4>1. Отправить другу (списывается с баланса сразу)</h4>
+          <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px;">
+            <div class="input-group" style="padding: 8px;">
+              <select id="transferAsset" style="background: transparent; border: none; color: var(--text); font-size: 13px; font-weight: 700; width: 100%; outline: none;">
+                <option value="RUB" style="background: #151a23;">Рубли (₽)</option>
+                <option value="SHC" style="background: #151a23;">ШКоинс (SHC)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <input type="number" id="transferAmount" placeholder="Сумма перевода" min="0.01" step="any" />
+            </div>
+          </div>
+          <button class="action-btn btn-blue" onclick="createTransferCheck()">Создать чек без комиссии</button>
+
+          <div class="code-output" id="codeOutputBox">
+            <span style="font-size: 11px; color: var(--muted);">Отправь этот код другу в Telegram или WhatsApp:</span>
+            <div class="code-text" id="generatedCheckCode"></div>
+            <button class="copy-code-btn" onclick="copyCheckCode()">📋 Скопировать код чека</button>
+          </div>
+        </div>
+
+        <!-- Получить -->
+        <div class="transfer-card">
+          <h4>2. Получить перевод (активировать чек от друга)</h4>
+          <div class="input-group">
+            <input type="text" id="redeemCodeInput" placeholder="Вставь сюда код чека (SHC-...)" />
+          </div>
+          <button class="action-btn btn-buy" onclick="redeemTransferCheck()">Зачислить на баланс (0% комиссия)</button>
+          <span style="font-size: 11px; color: var(--muted);">Каждый чек одноразовый и зачисляется в полном объёме без списания процентов.</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     const BASE_PRICE = 0.50;
     const DEFAULT_BALANCE = 100.0;
-    const STORAGE_KEY = "shkoins_sync_save_v2";
+    const STORAGE_KEY = "shkoins_hardcore_save_v1";
+    const REDEEMED_KEY = "shkoins_redeemed_checks_v1";
 
     let currentPrice = BASE_PRICE;
     let rubBalance = DEFAULT_BALANCE;
@@ -722,6 +874,9 @@
           if (typeof data.shcBalance === "number") shcBalance = data.shcBalance;
           if (typeof data.avgBuyPrice === "number") avgBuyPrice = data.avgBuyPrice;
           if (data.marginPos) marginPos = data.marginPos;
+        } else {
+          // Сразу фиксируем стартовые 100 ₽ для нового игрока
+          saveProgress();
         }
       } catch (e) {}
     }
@@ -737,15 +892,144 @@
       } catch (e) {}
     }
 
-    function resetProgress() {
-      if (!confirm("Сбросить свой кошелёк и начать заново со 100 ₽?")) return;
-      rubBalance = DEFAULT_BALANCE;
-      shcBalance = 0.0;
-      avgBuyPrice = 0.0;
-      marginPos = null;
+    // Система переводов через защищённый чек-код без комиссии
+    function computeChecksum(str) {
+      let hash = 5381;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) + hash) + str.charCodeAt(i);
+      }
+      return Math.abs(hash).toString(36).toUpperCase().slice(0, 5);
+    }
+
+    function createTransferCheck() {
+      const asset = document.getElementById("transferAsset").value;
+      const amount = parseFloat(document.getElementById("transferAmount").value);
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Введите корректную сумму для перевода!");
+        return;
+      }
+
+      if (asset === "RUB") {
+        if (amount > rubBalance + 0.0001) {
+          alert("Недостаточно рублей на балансе!");
+          return;
+        }
+        rubBalance = Math.max(0, rubBalance - amount);
+      } else {
+        if (amount > shcBalance + 0.0001) {
+          alert("Недостаточно ШКоинсов (SHC) на спот-балансе!");
+          return;
+        }
+        shcBalance = Math.max(0, shcBalance - amount);
+        if (shcBalance < 0.0001) {
+          shcBalance = 0;
+          avgBuyPrice = 0;
+        }
+      }
+
+      const nonce = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const cleanAmt = Number(amount.toFixed(4));
+      const rawPayload = `${asset}:${cleanAmt}:${nonce}`;
+      const sig = computeChecksum(rawPayload + ":SHK_ZERO_FEE");
+      const encoded = btoa(`${rawPayload}:${sig}`).replace(/=/g, "");
+      const checkCode = `SHC-${encoded}`;
+
+      document.getElementById("generatedCheckCode").textContent = checkCode;
+      document.getElementById("codeOutputBox").classList.add("active");
+      document.getElementById("transferAmount").value = "";
+
+      const rubEq = asset === "RUB" ? cleanAmt : cleanAmt * currentPrice;
+      userFeedHistory.push({
+        actor: "Вы (Перевод 0%)",
+        side: "TRANSFER",
+        amountRub: rubEq,
+        isUser: true,
+        sec: Math.floor(Date.now() / 1000)
+      });
+
       saveProgress();
+      renderFeed(Math.floor(Date.now() / 1000));
       updateUI();
       drawChart();
+    }
+
+    function copyCheckCode() {
+      const code = document.getElementById("generatedCheckCode").textContent;
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          alert("Код чека скопирован! Отправь его другу — комиссия 0%.");
+        }).catch(() => {
+          alert("Выдели и скопируй код вручную: " + code);
+        });
+      } else {
+        alert("Скопируй код вручную: " + code);
+      }
+    }
+
+    function redeemTransferCheck() {
+      const input = document.getElementById("redeemCodeInput").value.trim();
+      if (!input.startsWith("SHC-")) {
+        alert("Неверный формат чека! Код должен начинаться с SHC-");
+        return;
+      }
+
+      let redeemedList = [];
+      try {
+        redeemedList = JSON.parse(localStorage.getItem(REDEEMED_KEY) || "[]");
+      } catch (e) {}
+
+      if (redeemedList.includes(input)) {
+        alert("Этот чек уже был активирован ранее!");
+        return;
+      }
+
+      try {
+        const b64 = input.slice(4);
+        const decoded = atob(b64);
+        const parts = decoded.split(":");
+        if (parts.length !== 4) throw new Error("Invalid format");
+
+        const [asset, amtStr, nonce, sig] = parts;
+        const expectedSig = computeChecksum(`${asset}:${amtStr}:${nonce}:SHK_ZERO_FEE`);
+        if (sig !== expectedSig) throw new Error("Invalid signature");
+
+        const amount = parseFloat(amtStr);
+        if (isNaN(amount) || amount <= 0) throw new Error("Invalid amount");
+
+        if (asset === "RUB") {
+          rubBalance += amount;
+        } else if (asset === "SHC") {
+          const totalCost = shcBalance * avgBuyPrice + amount * currentPrice;
+          shcBalance += amount;
+          avgBuyPrice = totalCost / shcBalance;
+        } else {
+          throw new Error("Unknown asset");
+        }
+
+        redeemedList.push(input);
+        localStorage.setItem(REDEEMED_KEY, JSON.stringify(redeemedList));
+
+        document.getElementById("redeemCodeInput").value = "";
+        const rubEq = asset === "RUB" ? amount : amount * currentPrice;
+        userFeedHistory.push({
+          actor: "Вы (Получен перевод)",
+          side: "TRANSFER",
+          amountRub: rubEq,
+          isUser: true,
+          sec: Math.floor(Date.now() / 1000)
+        });
+
+        saveProgress();
+        renderFeed(Math.floor(Date.now() / 1000));
+        updateUI();
+        drawChart();
+
+        alert(`✅ Перевод без комиссии получен: +${amount} ${asset === "RUB" ? "₽" : "SHC"}!`);
+      } catch (e) {
+        alert("Ошибка: код чека повреждён или недействителен.");
+      }
     }
 
     const canvas = document.getElementById("priceChart");
@@ -772,8 +1056,9 @@
       list.innerHTML = "";
       combined.forEach(t => {
         const item = document.createElement("div");
-        item.className = "feed-item " + (t.side === "BUY" ? "buy" : "sell");
-        const actionText = t.side === "BUY" ? "Купил" : "Продал";
+        const cls = t.side === "BUY" ? "buy" : (t.side === "TRANSFER" ? "transfer" : "sell");
+        item.className = "feed-item " + cls;
+        const actionText = t.side === "BUY" ? "Купил" : (t.side === "TRANSFER" ? "Чек" : "Продал");
         const nameStyle = t.isUser ? "color: var(--gold); font-weight: 700;" : "";
         item.innerHTML = `<span style="${nameStyle}">${t.actor}</span><span>${actionText} на ${t.amountRub.toFixed(1)} ₽</span>`;
         list.appendChild(item);

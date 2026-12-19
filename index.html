@@ -218,7 +218,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1fr 260px;
+      grid-template-columns: 1fr 290px;
       gap: 12px;
     }
 
@@ -307,9 +307,18 @@
 
     .feed-panel h3 {
       font-size: 13px;
-      color: var(--muted);
+      color: var(--text);
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feed-count {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .feed-list {
@@ -320,13 +329,38 @@
       font-size: 12px;
     }
 
+    .feed-empty {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 24px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      line-height: 1.4;
+    }
+
     .feed-item {
       display: flex;
-      justify-content: space-between;
-      padding: 5px 8px;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 9px;
       border-radius: 6px;
       background: var(--bg);
       font-variant-numeric: tabular-nums;
+    }
+
+    .feed-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feed-item-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
     }
 
     .feed-item.buy { border-left: 3px solid var(--green); }
@@ -603,7 +637,7 @@
             <span class="sync-badge">● LIVE Синхронизация</span>
             <span class="rank-badge" id="rankBadge">Новичок</span>
           </h1>
-          <span class="sub">Тикер: SHC • Хардкор-режим: 100 ₽ на старте, без сброса</span>
+          <span class="sub">Тикер: SHC • Только реальные сделки • Старт 100 ₽ без сброса</span>
         </div>
       </div>
       <div class="price-box">
@@ -661,7 +695,7 @@
       <button class="close-pos-btn" onclick="closeMarginPosition()">Закрыть сделку</button>
     </div>
 
-    <!-- График + лента сделок -->
+    <!-- График + лента сделок (только реальные действия игрока) -->
     <div class="main-grid">
       <div class="chart-section">
         <div class="chart-controls">
@@ -677,7 +711,10 @@
       </div>
 
       <div class="feed-panel">
-        <h3>🐋 Общая лента сделок (Live)</h3>
+        <h3>
+          <span>📋 История ваших сделок</span>
+          <span class="feed-count" id="feedCountLabel">0</span>
+        </h3>
         <div class="feed-list" id="feedList"></div>
       </div>
     </div>
@@ -779,7 +816,7 @@
   <script>
     const BASE_PRICE = 0.50;
     const DEFAULT_BALANCE = 100.0;
-    const STORAGE_KEY = "shkoins_hardcore_save_v1";
+    const STORAGE_KEY = "shkoins_hardcore_save_v2";
     const REDEEMED_KEY = "shkoins_redeemed_checks_v1";
 
     let currentPrice = BASE_PRICE;
@@ -804,8 +841,6 @@
       { name: "Крипто-кит", min: 5000, next: 25000 },
       { name: "Властелин Шуина", min: 25000, next: 100000 }
     ];
-
-    const botNames = ["Кит_777", "CryptoWolf", "Satoshi_RU", "МамкинИнвестор", "ХомякПро", "WhaleAlert", "BullRunner", "BearTrap"];
 
     const newsEvents = [
       { text: "🚀 Крупный блогер купил Шуин в прямом эфире! Ажиотажный спрос!", power: 0.38, type: "pump" },
@@ -855,27 +890,38 @@
       return Math.max(0.01, Number(price.toFixed(4)));
     }
 
-    function getBotTradeAtSecond(sec) {
-      if (detHash(sec * 13 + 7) < 0.42) {
-        const bot = botNames[Math.floor(detHash(sec * 19 + 3) * botNames.length)];
-        const isBuy = detHash(sec * 23 + 11) > 0.48;
-        const amount = 20 + detHash(sec * 29 + 13) * 320;
-        return { actor: bot, side: isBuy ? "BUY" : "SELL", amountRub: amount, isUser: false, sec };
+    function formatTimeNow() {
+      const now = new Date();
+      return now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function addUserTradeRecord(title, side, amountText, priceVal) {
+      userFeedHistory.unshift({
+        title,
+        side,
+        amountText,
+        priceText: priceVal ? `Курс: ${priceVal.toFixed(4)} ₽` : "Комиссия: 0%",
+        time: formatTimeNow()
+      });
+      if (userFeedHistory.length > 50) {
+        userFeedHistory.pop();
       }
-      return null;
+      saveProgress();
+      renderFeed();
     }
 
     function loadSave() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        // Миграция со старой версии сохранения, если была
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("shkoins_hardcore_save_v1");
         if (raw) {
           const data = JSON.parse(raw);
           if (typeof data.rubBalance === "number") rubBalance = data.rubBalance;
           if (typeof data.shcBalance === "number") shcBalance = data.shcBalance;
           if (typeof data.avgBuyPrice === "number") avgBuyPrice = data.avgBuyPrice;
           if (data.marginPos) marginPos = data.marginPos;
+          if (Array.isArray(data.userFeedHistory)) userFeedHistory = data.userFeedHistory;
         } else {
-          // Сразу фиксируем стартовые 100 ₽ для нового игрока
           saveProgress();
         }
       } catch (e) {}
@@ -887,12 +933,12 @@
           rubBalance,
           shcBalance,
           avgBuyPrice,
-          marginPos
+          marginPos,
+          userFeedHistory
         }));
       } catch (e) {}
     }
 
-    // Система переводов через защищённый чек-код без комиссии
     function computeChecksum(str) {
       let hash = 5381;
       for (let i = 0; i < str.length; i++) {
@@ -939,17 +985,8 @@
       document.getElementById("codeOutputBox").classList.add("active");
       document.getElementById("transferAmount").value = "";
 
-      const rubEq = asset === "RUB" ? cleanAmt : cleanAmt * currentPrice;
-      userFeedHistory.push({
-        actor: "Вы (Перевод 0%)",
-        side: "TRANSFER",
-        amountRub: rubEq,
-        isUser: true,
-        sec: Math.floor(Date.now() / 1000)
-      });
-
-      saveProgress();
-      renderFeed(Math.floor(Date.now() / 1000));
+      const unit = asset === "RUB" ? "₽" : "SHC";
+      addUserTradeRecord("Отправлен чек", "TRANSFER", `-${cleanAmt} ${unit}`, null);
       updateUI();
       drawChart();
     }
@@ -1012,21 +1049,12 @@
         localStorage.setItem(REDEEMED_KEY, JSON.stringify(redeemedList));
 
         document.getElementById("redeemCodeInput").value = "";
-        const rubEq = asset === "RUB" ? amount : amount * currentPrice;
-        userFeedHistory.push({
-          actor: "Вы (Получен перевод)",
-          side: "TRANSFER",
-          amountRub: rubEq,
-          isUser: true,
-          sec: Math.floor(Date.now() / 1000)
-        });
-
-        saveProgress();
-        renderFeed(Math.floor(Date.now() / 1000));
+        const unit = asset === "RUB" ? "₽" : "SHC";
+        addUserTradeRecord("Получен перевод", "TRANSFER", `+${amount} ${unit}`, null);
         updateUI();
         drawChart();
 
-        alert(`✅ Перевод без комиссии получен: +${amount} ${asset === "RUB" ? "₽" : "SHC"}!`);
+        alert(`✅ Перевод без комиссии получен: +${amount} ${unit}!`);
       } catch (e) {
         alert("Ошибка: код чека повреждён или недействителен.");
       }
@@ -1043,24 +1071,32 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function renderFeed(nowSec) {
+    function renderFeed() {
       const list = document.getElementById("feedList");
-      let combined = [...userFeedHistory];
-      for (let s = nowSec; s > nowSec - 25; s--) {
-        const botTrade = getBotTradeAtSecond(s);
-        if (botTrade) combined.push(botTrade);
-      }
-      combined.sort((a, b) => b.sec - a.sec);
-      combined = combined.slice(0, 14);
+      const countLabel = document.getElementById("feedCountLabel");
+      countLabel.textContent = userFeedHistory.length;
 
       list.innerHTML = "";
-      combined.forEach(t => {
+      if (userFeedHistory.length === 0) {
+        list.innerHTML = `<div class="feed-empty">Вы ещё не совершали сделок.<br>Купите SHC или откройте фьючерс — операция сразу появится здесь.</div>`;
+        return;
+      }
+
+      userFeedHistory.forEach(t => {
         const item = document.createElement("div");
         const cls = t.side === "BUY" ? "buy" : (t.side === "TRANSFER" ? "transfer" : "sell");
         item.className = "feed-item " + cls;
-        const actionText = t.side === "BUY" ? "Купил" : (t.side === "TRANSFER" ? "Чек" : "Продал");
-        const nameStyle = t.isUser ? "color: var(--gold); font-weight: 700;" : "";
-        item.innerHTML = `<span style="${nameStyle}">${t.actor}</span><span>${actionText} на ${t.amountRub.toFixed(1)} ₽</span>`;
+        const amountColor = t.side === "BUY" ? "var(--green-hover)" : (t.side === "SELL" ? "var(--red-hover)" : "var(--accent)");
+        item.innerHTML = `
+          <div class="feed-item-top">
+            <strong style="color: var(--text);">${t.title}</strong>
+            <span style="color: ${amountColor}; font-weight: 700;">${t.amountText}</span>
+          </div>
+          <div class="feed-item-sub">
+            <span>${t.priceText}</span>
+            <span>${t.time}</span>
+          </div>
+        `;
         list.appendChild(item);
       });
     }
@@ -1105,7 +1141,6 @@
         newsText.textContent = "Рынок синхронизирован по мировому времени. У всех игроков одинаковый курс!";
       }
 
-      renderFeed(nowSec);
       checkMarginLiquidation();
       updateUI();
       drawChart();
@@ -1123,8 +1158,10 @@
       const pnl = calcMarginPnL();
       if (pnl <= -marginPos.margin * 0.92) {
         const lost = marginPos.margin;
+        const sideText = marginPos.side === "LONG" ? "Лонг" : "Шорт";
+        const lev = marginPos.leverage;
         marginPos = null;
-        saveProgress();
+        addUserTradeRecord(`Ликвидация (${sideText} x${lev})`, "SELL", `-${lost.toFixed(2)} ₽`, currentPrice);
         alert(`💥 ЛИКВИДАЦИЯ! Ваша фьючерсная позиция сгорела (-${lost.toFixed(2)} ₽).`);
       }
     }
@@ -1327,10 +1364,8 @@
       avgBuyPrice = totalCost / shcBalance;
       rubBalance -= actualRub;
 
-      userFeedHistory.push({ actor: "Вы (Спот)", side: "BUY", amountRub: actualRub, isUser: true, sec: Math.floor(Date.now() / 1000) });
       document.getElementById("spotInput").value = "";
-      saveProgress();
-      renderFeed(Math.floor(Date.now() / 1000));
+      addUserTradeRecord(`Покупка +${coinsBought.toFixed(2)} SHC`, "BUY", `${actualRub.toFixed(2)} ₽`, currentPrice);
       updateUI();
       drawChart();
     }
@@ -1356,10 +1391,8 @@
       }
       rubBalance += rubEarned;
 
-      userFeedHistory.push({ actor: "Вы (Спот)", side: "SELL", amountRub: rubEarned, isUser: true, sec: Math.floor(Date.now() / 1000) });
       document.getElementById("spotInput").value = "";
-      saveProgress();
-      renderFeed(Math.floor(Date.now() / 1000));
+      addUserTradeRecord(`Продажа -${actualSell.toFixed(2)} SHC`, "SELL", `+${rubEarned.toFixed(2)} ₽`, currentPrice);
       updateUI();
       drawChart();
     }
@@ -1401,11 +1434,9 @@
         liq: Math.max(0.001, liqPrice)
       };
 
-      const volume = actualMargin * selectedLeverage;
-      userFeedHistory.push({ actor: `Вы (${side} x${selectedLeverage})`, side: side === "LONG" ? "BUY" : "SELL", amountRub: volume, isUser: true, sec: Math.floor(Date.now() / 1000) });
+      const sideName = side === "LONG" ? "Лонг" : "Шорт";
       document.getElementById("marginInput").value = "";
-      saveProgress();
-      renderFeed(Math.floor(Date.now() / 1000));
+      addUserTradeRecord(`Открыт ${sideName} x${selectedLeverage}`, side === "LONG" ? "BUY" : "SELL", `Залог ${actualMargin.toFixed(2)} ₽`, currentPrice);
       updateUI();
       drawChart();
     }
@@ -1416,17 +1447,18 @@
       const returned = Math.max(0, marginPos.margin + pnl);
       rubBalance += returned;
 
-      const volume = marginPos.margin * marginPos.leverage;
-      userFeedHistory.push({ actor: `Вы (Закрытие)`, side: marginPos.side === "LONG" ? "SELL" : "BUY", amountRub: volume, isUser: true, sec: Math.floor(Date.now() / 1000) });
+      const sideName = marginPos.side === "LONG" ? "Лонг" : "Шорт";
+      const lev = marginPos.leverage;
+      const sign = pnl >= 0 ? "+" : "";
 
       marginPos = null;
-      saveProgress();
-      renderFeed(Math.floor(Date.now() / 1000));
+      addUserTradeRecord(`Закрыт ${sideName} x${lev}`, pnl >= 0 ? "BUY" : "SELL", `${sign}${pnl.toFixed(2)} ₽`, currentPrice);
       updateUI();
       drawChart();
     }
 
     loadSave();
+    renderFeed();
     syncWithWorldClock();
     setInterval(syncWithWorldClock, 250);
   </script>

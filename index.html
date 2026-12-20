@@ -23,113 +23,131 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 12px;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
-    .container { max-width: 1180px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 0 auto; }
 
+    /* Компактная шапка */
     .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
     }
 
-    .logo-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-icon {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 10px;
       background: linear-gradient(135deg, #2f81f7, #00c853);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 22px; color: #fff;
+      font-weight: 800; font-size: 20px; color: #fff;
     }
 
     .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title-row h1 { margin: 0; font-size: 20px; }
+    .title-row h1 { margin: 0; font-size: 18px; }
 
     .badge-live {
       background: var(--green-bg); color: var(--green);
-      font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
     }
     .badge-rank {
       background: rgba(47, 129, 247, 0.16); color: #79c0ff;
-      font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
     }
-    .sub-info { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .sub-info { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .price-box { text-align: right; }
-    .current-price { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .price-change { font-size: 13px; font-weight: 600; }
+    .current-price { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .price-change { font-size: 12px; font-weight: 600; }
 
+    /* Компактный прогресс звания */
     .progress-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+      border-radius: 10px; padding: 8px 14px; margin-bottom: 10px;
     }
-    .progress-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
-    .progress-bar { height: 8px; background: var(--inner); border-radius: 99px; overflow: hidden; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .progress-bar { height: 6px; background: var(--inner); border-radius: 99px; overflow: hidden; }
     .progress-fill {
       height: 100%; width: 0%;
       background: linear-gradient(90deg, #2f81f7, #00c853);
       transition: width 0.3s ease;
     }
 
+    /* Балансы строго в 2 столбца и 2 строки */
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px; margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .stat-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
+      border-radius: 10px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px;
     }
-    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-    .news-banner {
-      background: rgba(47, 129, 247, 0.1); border: 1px solid rgba(47, 129, 247, 0.3);
-      color: #9ecbff; padding: 10px 14px; border-radius: 10px;
-      font-size: 13px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    @media (max-width: 540px) {
+      .stat-card { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .stat-val { font-size: 15px; }
     }
 
+    /* Рабочая зона: График слева + Торговля/Риски справа */
     .main-grid {
-      display: grid; grid-template-columns: 1.5fr 1fr;
-      gap: 16px; margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: start;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 820px) {
       .main-grid { grid-template-columns: 1fr; }
       .price-box { text-align: left; }
     }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+      border-radius: 12px; padding: 14px;
     }
     .card-header {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px; gap: 8px; flex-wrap: wrap;
     }
-    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
 
     canvas {
-      width: 100%; height: 280px; background: var(--inner);
+      width: 100%; height: 295px; background: var(--inner);
       border-radius: 10px; display: block;
     }
 
-    .btn-group { display: flex; gap: 6px; }
+    .chart-legend {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      font-size: 11px; color: var(--muted); margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block; width: 10px; height: 3px;
+      vertical-align: middle; margin-right: 4px; border-radius: 2px;
+    }
+
+    .btn-group { display: flex; gap: 5px; }
     button {
       font-family: inherit; cursor: pointer;
       border: 1px solid var(--border); background: var(--inner);
-      color: var(--text); padding: 7px 12px; border-radius: 8px;
-      font-size: 13px; font-weight: 600; transition: 0.15s;
+      color: var(--text); padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; transition: 0.15s;
     }
     button:hover:not(:disabled) { border-color: #48546d; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -138,39 +156,47 @@
     .btn-green { background: var(--green); border-color: var(--green); color: #041c0d; font-weight: 700; }
     .btn-red { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
 
+    /* Активная сделка */
     .pos-box {
       background: var(--inner); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; margin-top: 12px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 10px; align-items: center;
+      border-radius: 10px; padding: 10px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; align-items: center;
     }
     .pos-item span { display: block; font-size: 11px; color: var(--muted); }
-    .pos-item strong { font-size: 14px; }
+    .pos-item strong { font-size: 13px; }
 
-    .trade-block { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .trade-block { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .trade-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 
-    .input-row { display: flex; gap: 8px; margin: 8px 0; }
+    .input-row { display: flex; gap: 6px; margin: 6px 0; }
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+
+    .field-label {
+      display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;
+    }
+
     input, select {
       width: 100%; background: var(--inner); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 8px;
-      font-size: 14px; outline: none;
+      color: var(--text); padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; outline: none;
     }
     input:focus { border-color: var(--blue); }
 
     .pct-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+    /* Лидерборд и Достижения */
     .meta-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 16px; margin-bottom: 16px;
+      gap: 14px; margin-bottom: 14px;
     }
 
     .lb-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 12px; background: var(--inner);
+      padding: 8px 12px; background: var(--inner);
       border: 1px solid transparent; border-radius: 10px;
-      margin-bottom: 7px; font-size: 14px;
+      margin-bottom: 6px; font-size: 13px;
     }
     .lb-row.is-me { border-color: var(--blue); background: rgba(47, 129, 247, 0.12); }
 
@@ -181,22 +207,23 @@
     }
 
     .ach-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 12px; background: var(--inner);
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; background: var(--inner);
       border: 1px solid transparent; border-radius: 10px;
-      margin-bottom: 8px; opacity: 0.45; transition: 0.2s;
+      margin-bottom: 6px; opacity: 0.45; transition: 0.2s;
     }
     .ach-item.unlocked {
       opacity: 1; border-color: var(--gold);
       background: rgba(245, 176, 65, 0.08);
     }
-    .ach-icon { font-size: 24px; min-width: 34px; text-align: center; }
-    .ach-reward { font-size: 12px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+    .ach-icon { font-size: 22px; min-width: 30px; text-align: center; }
+    .ach-reward { font-size: 11px; color: var(--gold); font-weight: 600; margin-top: 2px; }
 
-    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    /* Переводы и История */
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
 
-    .history-list { max-height: 290px; overflow-y: auto; }
+    .history-list { max-height: 270px; overflow-y: auto; }
     .hist-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 10px; background: var(--inner); border-radius: 8px;
@@ -205,11 +232,12 @@
 
     .green-text { color: var(--green); }
     .red-text { color: var(--red); }
+    .gold-text { color: var(--gold); }
 
     #toast {
       position: fixed; bottom: 20px; right: 20px;
       background: #1f6feb; color: #fff; padding: 12px 18px;
-      border-radius: 10px; font-size: 14px; font-weight: 600;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
       box-shadow: 0 10px 28px rgba(0,0,0,0.45);
       transform: translateY(150%); transition: transform 0.28s ease;
       z-index: 9999; max-width: 360px;
@@ -220,6 +248,7 @@
 <body>
 
 <div class="container">
+  <!-- Шапка -->
   <div class="header">
     <div class="logo-wrap">
       <div class="logo-icon">Ш</div>
@@ -229,7 +258,7 @@
           <span class="badge-live">● LIVE Синхронизация</span>
           <span class="badge-rank" id="userRankBadge">Новичок</span>
         </div>
-        <div class="sub-info">Тикер: SHC • Только реальные сделки • Старт 100 ₽ без сброса (+5 ₽ при обнулении)</div>
+        <div class="sub-info">Тикер: SHC • Старт 100 ₽ без сброса (+5 ₽ при обнулении)</div>
       </div>
     </div>
     <div class="price-box">
@@ -238,6 +267,7 @@
     </div>
   </div>
 
+  <!-- Прогресс звания -->
   <div class="progress-card">
     <div class="progress-top">
       <span>Прогресс до звания: <strong id="rankGoalText">Новичок → цель 250 ₽</strong></span>
@@ -248,50 +278,56 @@
     </div>
   </div>
 
+  <!-- Балансы: строго 2 столбца и 2 строки -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-label">Баланс (Рубли)</div>
-      <div class="stat-val" id="rubBalanceDisplay">100.00 ₽</div>
+      <span class="stat-label">Баланс (Рубли)</span>
+      <span class="stat-val" id="rubBalanceDisplay">100.00 ₽</span>
     </div>
     <div class="stat-card">
-      <div class="stat-label">В монетах (Спот)</div>
-      <div class="stat-val" id="shcBalanceDisplay">0.00 SHC</div>
+      <span class="stat-label">В монетах (Спот)</span>
+      <span class="stat-val" id="shcBalanceDisplay">0.00 SHC</span>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Общий капитал</div>
-      <div class="stat-val" id="totalEquityDisplay">100.00 ₽</div>
+      <span class="stat-label">Общий капитал</span>
+      <span class="stat-val" id="totalEquityDisplay">100.00 ₽</span>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Мин / Макс (1 мин)</div>
-      <div class="stat-val" id="minMaxDisplay">0.5000 / 0.5000 ₽</div>
+      <span class="stat-label">Мин / Макс (1 мин)</span>
+      <span class="stat-val" id="minMaxDisplay">0.5000 / 0.5000 ₽</span>
     </div>
   </div>
 
-  <div class="news-banner">
-    <span>📰 Рынок синхронизирован по мировому времени. У всех игроков одинаковый курс!</span>
-    <span>🔒 Безвозвратный баланс (сброс отключён • при 0 ₽ начисляется 5 ₽)</span>
-  </div>
-
+  <!-- Главный экран: Слева график с уровнями рисков, Справа торговля и ввод рисков -->
   <div class="main-grid">
+    <!-- Левая колонка: График -->
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">График курса SHC / RUB</h3>
-        <span class="badge-rank">Линейный график</span>
+        <span class="badge-rank" id="riskDistanceBadge">Риски не заданы</span>
       </div>
       <canvas id="priceChart"></canvas>
 
+      <div class="chart-legend">
+        <span><i class="legend-dot" style="background:#2f81f7;"></i>Курс SHC</span>
+        <span><i class="legend-dot" style="background:#f5b041;"></i>Цена входа</span>
+        <span><i class="legend-dot" style="background:#00c853;"></i>Take-Profit (Цель)</span>
+        <span><i class="legend-dot" style="background:#ff3d57;"></i>Stop-Loss / Ликвидация</span>
+      </div>
+
+      <!-- Активная позиция -->
       <div class="pos-box">
         <div class="pos-item">
           <span>Тип сделки</span>
           <strong id="posType">Нет позиции</strong>
         </div>
         <div class="pos-item">
-          <span>Залог</span>
-          <strong id="posMargin">0.00 ₽</strong>
+          <span>Залог / Вход</span>
+          <strong id="posMarginEntry">0.00 ₽ / —</strong>
         </div>
         <div class="pos-item">
-          <span>Вход</span>
-          <strong id="posEntry">—</strong>
+          <span>TP / SL (Риски)</span>
+          <strong id="posTpSl">— / —</strong>
         </div>
         <div class="pos-item">
           <span>Ликвидация</span>
@@ -302,19 +338,58 @@
           <strong id="posPnl">0.00 ₽ (0%)</strong>
         </div>
         <div>
-          <button id="btnClosePos" class="btn-red" style="width:100%;" onclick="closeFuturesPosition('Вручную')" disabled>Закрыть сделку</button>
+          <button id="btnClosePos" class="btn-red" style="width:100%;" onclick="closeFuturesPosition('Вручную')" disabled>Закрыть</button>
         </div>
       </div>
     </div>
 
+    <!-- Правая колонка: Фьючерсы с рисками (TP/SL) и Спот -->
     <div class="card">
       <div class="trade-block">
         <div class="card-header" style="margin-bottom:6px;">
+          <h3 class="card-title">Фьючерсы и Риски (TP / SL)</h3>
+          <div class="btn-group">
+            <button id="lev2" onclick="setLeverage(2)">x2</button>
+            <button id="lev5" class="active" onclick="setLeverage(5)">x5</button>
+            <button id="lev10" onclick="setLeverage(10)">x10</button>
+          </div>
+        </div>
+
+        <label class="field-label">Сумма залога в RUB (₽)</label>
+        <div class="input-row">
+          <input type="number" id="futuresMarginInput" step="0.01" min="0" placeholder="Например: 20">
+        </div>
+        <div class="pct-row">
+          <button onclick="setFuturesPercent(0.25)">25%</button>
+          <button onclick="setFuturesPercent(0.50)">50%</button>
+          <button onclick="setFuturesPercent(1.00)">100%</button>
+        </div>
+
+        <!-- Поля рисков, которые сразу отображаются линиями на графике -->
+        <div class="risk-grid">
+          <div>
+            <label class="field-label green-text">Take-Profit (курс цели, ₽)</label>
+            <input type="number" id="tpInput" step="0.0001" min="0" placeholder="Например: 0.5500" oninput="drawChart(); updateRiskBadge();">
+          </div>
+          <div>
+            <label class="field-label red-text">Stop-Loss (курс риска, ₽)</label>
+            <input type="number" id="slInput" step="0.0001" min="0" placeholder="Например: 0.4700" oninput="drawChart(); updateRiskBadge();">
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:8px;">
+          <button class="btn-green" onclick="openFutures('LONG')">Лонг (Рост ↑)</button>
+          <button class="btn-red" onclick="openFutures('SHORT')">Шорт (Падение ↓)</button>
+        </div>
+      </div>
+
+      <div class="trade-block">
+        <div class="card-header" style="margin-bottom:6px;">
           <h3 class="card-title">Спот-кошелёк (без плеча)</h3>
-          <span style="font-size:12px;color:var(--muted);" id="avgEntryDisplay">Ср. вход: —</span>
+          <span style="font-size:11px;color:var(--muted);" id="avgEntryDisplay">Ср. вход: —</span>
         </div>
         <div class="input-row">
-          <input type="number" id="spotAmountInput" step="0.01" min="0" placeholder="Сумма в ₽ (для покупки) или SHC (для продажи)">
+          <input type="number" id="spotAmountInput" step="0.01" min="0" placeholder="Сумма в ₽ (купить) или SHC (продать)">
         </div>
         <div class="pct-row">
           <button onclick="setSpotPercent(0.25)">25%</button>
@@ -326,37 +401,15 @@
           <button class="btn-red" onclick="sellSpot()">Продать SHC</button>
         </div>
       </div>
-
-      <div class="trade-block">
-        <div class="card-header" style="margin-bottom:6px;">
-          <h3 class="card-title">Фьючерсы (Лонг / Шорт)</h3>
-          <div class="btn-group">
-            <button id="lev2" onclick="setLeverage(2)">x2</button>
-            <button id="lev5" class="active" onclick="setLeverage(5)">x5</button>
-            <button id="lev10" onclick="setLeverage(10)">x10</button>
-          </div>
-        </div>
-        <div class="input-row">
-          <input type="number" id="futuresMarginInput" step="0.01" min="0" placeholder="Сумма залога в RUB (₽)">
-        </div>
-        <div class="pct-row">
-          <button onclick="setFuturesPercent(0.25)">25%</button>
-          <button onclick="setFuturesPercent(0.50)">50%</button>
-          <button onclick="setFuturesPercent(1.00)">100%</button>
-        </div>
-        <div class="action-row">
-          <button class="btn-green" onclick="openFutures('LONG')">Лонг (Рост ↑)</button>
-          <button class="btn-red" onclick="openFutures('SHORT')">Шорт (Падение ↓)</button>
-        </div>
-      </div>
     </div>
   </div>
 
+  <!-- Лидерборд и Достижения -->
   <div class="meta-grid">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">🏆 Таблица лидеров (Топ трейдеров)</h3>
-        <button onclick="changeNickname()" style="font-size:12px;padding:4px 9px;">✎ Сменить ник</button>
+        <button onclick="changeNickname()" style="font-size:11px;padding:4px 8px;">✎ Сменить ник</button>
       </div>
       <div id="leaderboardList"></div>
     </div>
@@ -364,24 +417,25 @@
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">🎖 Достижения и титулы</h3>
-        <span style="font-size:13px;color:var(--muted);" id="achCounter">0 / 5</span>
+        <span style="font-size:12px;color:var(--muted);" id="achCounter">0 / 5</span>
       </div>
       <div id="achievementsList"></div>
     </div>
   </div>
 
+  <!-- Переводы и История -->
   <div class="bottom-grid">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">💸 Переводы между игроками</h3>
         <span class="badge-live">Комиссия 0%</span>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Мгновенная передача средств через одноразовый чек-код</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Мгновенная передача средств через одноразовый чек-код</div>
 
-      <div style="margin-bottom:14px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">1. Отправить другу (списывается сразу)</div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">1. Отправить другу (списывается сразу)</div>
         <div class="input-row">
-          <select id="transferCurrency" style="max-width:150px;">
+          <select id="transferCurrency" style="max-width:140px;">
             <option value="RUB">Рубли (₽)</option>
             <option value="SHC">ШКоинс (SHC)</option>
           </select>
@@ -389,13 +443,13 @@
           <button class="btn-green" style="white-space:nowrap;" onclick="createCheck()">Создать чек</button>
         </div>
         <div class="input-row">
-          <input type="text" id="generatedCheckOutput" readonly placeholder="Здесь появится код чека для Telegram или WhatsApp">
+          <input type="text" id="generatedCheckOutput" readonly placeholder="Код чека для Telegram или WhatsApp">
           <button style="white-space:nowrap;" onclick="copyCheck()">📋 Копировать</button>
         </div>
       </div>
 
       <div>
-        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">2. Получить перевод (активировать чек от друга)</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">2. Получить перевод (активировать чек от друга)</div>
         <div class="input-row">
           <input type="text" id="redeemCheckInput" placeholder="Вставьте код чека сюда">
           <button class="active" style="white-space:nowrap;" onclick="redeemCheck()">Зачислить</button>
@@ -419,7 +473,7 @@
 
 <script>
   const BASE_PRICE = 0.50;
-  const SAVE_KEY = 'shuin_sim_v5';
+  const SAVE_KEY = 'shuin_sim_v6';
 
   const ACHIEVEMENTS = [
     {
@@ -477,7 +531,7 @@
     shc: 0.00,
     avgEntry: 0,
     leverage: 5,
-    position: null,
+    position: null, // { side, margin, entry, leverage, liq, tp, sl }
     history: [],
     usedChecks: [],
     nickname: 'Вы (Игрок)',
@@ -628,6 +682,19 @@
     if (!margin || margin < 0.1) return showToast('Минимальный залог 0.10 ₽');
     if (margin > state.rub + 0.001) return showToast('Недостаточно рублей для залога');
 
+    const tpVal = parseFloat(document.getElementById('tpInput').value);
+    const slVal = parseFloat(document.getElementById('slInput').value);
+    const tp = (!isNaN(tpVal) && tpVal > 0) ? tpVal : null;
+    const sl = (!isNaN(slVal) && slVal > 0) ? slVal : null;
+
+    if (side === 'LONG') {
+      if (tp && tp <= currentPrice) return showToast('Для Лонга Take-Profit должен быть выше текущей цены');
+      if (sl && sl >= currentPrice) return showToast('Для Лонга Stop-Loss должен быть ниже текущей цены');
+    } else {
+      if (tp && tp >= currentPrice) return showToast('Для Шорта Take-Profit должен быть ниже текущей цены');
+      if (sl && sl <= currentPrice) return showToast('Для Шорта Stop-Loss должен быть выше текущей цены');
+    }
+
     const actualMargin = Math.min(margin, state.rub);
     state.rub -= actualMargin;
 
@@ -641,7 +708,9 @@
       margin: actualMargin,
       entry: currentPrice,
       leverage: state.leverage,
-      liq: Math.max(0.0001, liqPrice)
+      liq: Math.max(0.0001, liqPrice),
+      tp,
+      sl
     };
 
     document.getElementById('futuresMarginInput').value = '';
@@ -761,8 +830,8 @@
         <div class="ach-item ${done ? 'unlocked' : ''}">
           <div class="ach-icon">${a.icon}</div>
           <div>
-            <div style="font-weight:700;font-size:14px;">${a.name} ${done ? '✅' : ''}</div>
-            <div style="font-size:12px;color:var(--muted);">${a.desc}</div>
+            <div style="font-weight:700;font-size:13px;">${a.name} ${done ? '✅' : ''}</div>
+            <div style="font-size:11px;color:var(--muted);">${a.desc}</div>
             <div class="ach-reward">${a.reward}</div>
           </div>
         </div>
@@ -801,6 +870,70 @@
     `).join('');
   }
 
+  function getActiveOrPreviewLevels() {
+    if (state.position) {
+      return {
+        entry: state.position.entry,
+        tp: state.position.tp,
+        sl: state.position.sl,
+        liq: state.position.liq,
+        isPreview: false
+      };
+    }
+    const tpVal = parseFloat(document.getElementById('tpInput').value);
+    const slVal = parseFloat(document.getElementById('slInput').value);
+    return {
+      entry: null,
+      tp: (!isNaN(tpVal) && tpVal > 0) ? tpVal : null,
+      sl: (!isNaN(slVal) && slVal > 0) ? slVal : null,
+      liq: null,
+      isPreview: true
+    };
+  }
+
+  function updateRiskBadge() {
+    const badge = document.getElementById('riskDistanceBadge');
+    const levels = getActiveOrPreviewLevels();
+    const parts = [];
+
+    if (levels.tp) {
+      const dist = ((levels.tp - currentPrice) / currentPrice) * 100;
+      parts.push(`До TP: ${dist >= 0 ? '+' : ''}${dist.toFixed(2)}%`);
+    }
+    if (levels.sl) {
+      const dist = ((levels.sl - currentPrice) / currentPrice) * 100;
+      parts.push(`До SL: ${dist >= 0 ? '+' : ''}${dist.toFixed(2)}%`);
+    }
+
+    if (parts.length > 0) {
+      badge.textContent = (levels.isPreview ? 'Предпросмотр • ' : '') + parts.join(' | ');
+    } else {
+      badge.textContent = 'Риски (TP/SL) не заданы';
+    }
+  }
+
+  function drawHorizontalLevel(ctx, w, y, color, label, dashed = true) {
+    ctx.save();
+    if (dashed) ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w - 75, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Плашка с подписью уровня прямо на графике
+    ctx.fillStyle = color;
+    const textWidth = ctx.measureText(label).width + 10;
+    const boxY = Math.max(2, Math.min(ctx.canvas.height / (window.devicePixelRatio || 1) - 18, y - 9));
+    ctx.fillRect(8, boxY, textWidth, 17);
+    ctx.fillStyle = '#0b0f17';
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.fillText(label, 13, boxY + 12);
+    ctx.restore();
+  }
+
   function drawChart() {
     const canvas = document.getElementById('priceChart');
     const ctx = canvas.getContext('2d');
@@ -814,47 +947,85 @@
     const h = rect.height;
     ctx.clearRect(0, 0, w, h);
 
+    const levels = getActiveOrPreviewLevels();
     const prices = priceHistory.map(p => p.price);
-    const minP = Math.min(...prices) * 0.998;
-    const maxP = Math.max(...prices) * 1.002;
+
+    // Включаем уровни рисков в диапазон масштаба, чтобы их всегда было видно возле линии курса
+    const scaleValues = [...prices];
+    if (levels.entry) scaleValues.push(levels.entry);
+    if (levels.tp) scaleValues.push(levels.tp);
+    if (levels.sl) scaleValues.push(levels.sl);
+    if (levels.liq) scaleValues.push(levels.liq);
+
+    const minP = Math.min(...scaleValues) * 0.996;
+    const maxP = Math.max(...scaleValues) * 1.004;
     const range = maxP - minP || 0.001;
 
-    const padX = 12, padY = 20;
+    const padLeft = 10, padRight = 72, padY = 20;
+    const plotW = w - padLeft - padRight;
     const toY = val => h - padY - ((val - minP) / range) * (h - padY * 2);
 
+    // Сетка и ценовая шкала справа
     ctx.strokeStyle = '#1e2533';
     ctx.lineWidth = 1;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#8b949e';
+
     for (let i = 0; i <= 4; i++) {
-      const y = padY + (i / 4) * (h - padY * 2);
+      const ratio = i / 4;
+      const y = padY + ratio * (h - padY * 2);
+      const priceVal = maxP - ratio * range;
+
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
+      ctx.lineTo(w - padRight, y);
       ctx.stroke();
+
+      ctx.fillText(priceVal.toFixed(4), w - padRight + 6, y + 4);
     }
 
+    // Отрисовка уровней входа и рисков (TP / SL / Ликвидация)
+    if (levels.entry) {
+      drawHorizontalLevel(ctx, w, toY(levels.entry), '#f5b041', `Вход ${levels.entry.toFixed(4)}`, true);
+    }
+    if (levels.tp) {
+      const prefix = levels.isPreview ? 'План TP' : 'TP';
+      drawHorizontalLevel(ctx, w, toY(levels.tp), '#00c853', `${prefix} ${levels.tp.toFixed(4)}`, true);
+    }
+    if (levels.sl) {
+      const prefix = levels.isPreview ? 'План SL' : 'SL';
+      drawHorizontalLevel(ctx, w, toY(levels.sl), '#ff3d57', `${prefix} ${levels.sl.toFixed(4)}`, true);
+    }
+    if (levels.liq && (!levels.sl || Math.abs(levels.liq - levels.sl) > 0.0005)) {
+      drawHorizontalLevel(ctx, w, toY(levels.liq), '#ff3d57', `Ликв. ${levels.liq.toFixed(4)}`, false);
+    }
+
+    // Линия курса
     ctx.strokeStyle = '#2f81f7';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
+    let lastX = 0, lastY = 0;
     priceHistory.forEach((pt, idx) => {
-      const x = padX + (idx / (priceHistory.length - 1)) * (w - padX * 2);
+      const x = padLeft + (idx / (priceHistory.length - 1)) * plotW;
       const y = toY(pt.price);
       if (idx === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
+      lastX = x;
+      lastY = y;
     });
     ctx.stroke();
 
-    if (state.position) {
-      const yEntry = toY(state.position.entry);
-      if (yEntry >= 0 && yEntry <= h) {
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = '#f5b041';
-        ctx.beginPath();
-        ctx.moveTo(0, yEntry);
-        ctx.lineTo(w, yEntry);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
+    // Текущая точка курса и метка цены справа
+    ctx.fillStyle = '#2f81f7';
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2f81f7';
+    ctx.fillRect(w - padRight + 2, lastY - 9, padRight - 4, 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.fillText(currentPrice.toFixed(4), w - padRight + 6, lastY + 4);
   }
 
   function updateUI() {
@@ -894,14 +1065,14 @@
 
     const closeBtn = document.getElementById('btnClosePos');
     if (state.position) {
-      const { side, margin, entry, leverage, liq } = state.position;
+      const { side, margin, entry, leverage, liq, tp, sl } = state.position;
       const pnl = calcFuturesPnl();
       const pnlPct = (pnl / margin) * 100;
 
       document.getElementById('posType').textContent = `${side === 'LONG' ? 'ЛОНГ' : 'ШОРТ'} x${leverage}`;
       document.getElementById('posType').className = side === 'LONG' ? 'green-text' : 'red-text';
-      document.getElementById('posMargin').textContent = `${margin.toFixed(2)} ₽`;
-      document.getElementById('posEntry').textContent = `${entry.toFixed(4)} ₽`;
+      document.getElementById('posMarginEntry').textContent = `${margin.toFixed(2)} ₽ / ${entry.toFixed(4)}`;
+      document.getElementById('posTpSl').textContent = `${tp ? tp.toFixed(4) : '—'} / ${sl ? sl.toFixed(4) : '—'}`;
       document.getElementById('posLiq').textContent = `${liq.toFixed(4)} ₽`;
 
       const pnlEl = document.getElementById('posPnl');
@@ -911,8 +1082,8 @@
     } else {
       document.getElementById('posType').textContent = 'Нет позиции';
       document.getElementById('posType').className = '';
-      document.getElementById('posMargin').textContent = '0.00 ₽';
-      document.getElementById('posEntry').textContent = '—';
+      document.getElementById('posMarginEntry').textContent = '0.00 ₽ / —';
+      document.getElementById('posTpSl').textContent = '— / —';
       document.getElementById('posLiq').textContent = '—';
       document.getElementById('posPnl').textContent = '0.00 ₽ (0%)';
       document.getElementById('posPnl').className = '';
@@ -935,6 +1106,7 @@
       `).join('');
     }
 
+    updateRiskBadge();
     renderLeaderboard(totalEq);
     drawChart();
   }
@@ -951,10 +1123,23 @@
       currentPrice = priceHistory[priceHistory.length - 1].price;
 
       if (state.position) {
-        const { side, liq } = state.position;
+        const { side, liq, tp, sl } = state.position;
+        // 1. Ликвидация
         if ((side === 'LONG' && currentPrice <= liq) || (side === 'SHORT' && currentPrice >= liq)) {
           showToast('💥 Позиция ликвидирована!');
           closeFuturesPosition('Ликвидация', true);
+          return;
+        }
+        // 2. Take-Profit
+        if (tp && ((side === 'LONG' && currentPrice >= tp) || (side === 'SHORT' && currentPrice <= tp))) {
+          showToast('🎯 Сработал Take-Profit!');
+          closeFuturesPosition('Take-Profit');
+          return;
+        }
+        // 3. Stop-Loss
+        if (sl && ((side === 'LONG' && currentPrice <= sl) || (side === 'SHORT' && currentPrice >= sl))) {
+          showToast('🛑 Сработал Stop-Loss!');
+          closeFuturesPosition('Stop-Loss');
           return;
         }
       }

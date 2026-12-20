@@ -32,7 +32,6 @@
 
     .container { max-width: 1200px; margin: 0 auto; }
 
-    /* Компактная шапка */
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -71,7 +70,6 @@
     .current-price { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .price-change { font-size: 12px; font-weight: 600; }
 
-    /* Компактный прогресс звания */
     .progress-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 14px; margin-bottom: 10px;
@@ -84,7 +82,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Балансы строго в 2 столбца и 2 строки */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -105,7 +102,6 @@
       .stat-val { font-size: 15px; }
     }
 
-    /* Рабочая зона: График слева + Торговля/Риски справа */
     .main-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
@@ -156,7 +152,6 @@
     .btn-green { background: var(--green); border-color: var(--green); color: #041c0d; font-weight: 700; }
     .btn-red { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
 
-    /* Активная сделка */
     .pos-box {
       background: var(--inner); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px; margin-top: 10px;
@@ -186,7 +181,6 @@
     .pct-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Достижения */
     .ach-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -206,7 +200,6 @@
     .ach-icon { font-size: 22px; min-width: 30px; text-align: center; }
     .ach-reward { font-size: 11px; color: var(--gold); font-weight: 600; margin-top: 2px; }
 
-    /* Переводы и История */
     .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
 
@@ -235,7 +228,6 @@
 <body>
 
 <div class="container">
-  <!-- Шапка -->
   <div class="header">
     <div class="logo-wrap">
       <div class="logo-icon">Ш</div>
@@ -254,7 +246,6 @@
     </div>
   </div>
 
-  <!-- Прогресс звания -->
   <div class="progress-card">
     <div class="progress-top">
       <span>Прогресс до звания: <strong id="rankGoalText">Новичок → цель 250 ₽</strong></span>
@@ -265,7 +256,6 @@
     </div>
   </div>
 
-  <!-- Балансы: строго 2 столбца и 2 строки -->
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-label">Баланс (Рубли)</span>
@@ -285,9 +275,7 @@
     </div>
   </div>
 
-  <!-- Главный экран: Слева график с уровнями рисков, Справа торговля и ввод рисков -->
   <div class="main-grid">
-    <!-- Левая колонка: График -->
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">График курса SHC / RUB</h3>
@@ -296,13 +284,14 @@
       <canvas id="priceChart"></canvas>
 
       <div class="chart-legend">
-        <span><i class="legend-dot" style="background:#2f81f7;"></i>Курс SHC</span>
+        <span><i class="legend-dot" style="background:#2f81f7;"></i>Курс ≥ 0.50 ₽</span>
+        <span><i class="legend-dot" style="background:#ff3d57;"></i>Курс &lt; 0.50 ₽</span>
+        <span><i class="legend-dot" style="background:#8b949e;"></i>База 0.50 ₽</span>
         <span><i class="legend-dot" style="background:#f5b041;"></i>Цена входа</span>
-        <span><i class="legend-dot" style="background:#00c853;"></i>Take-Profit (Цель)</span>
+        <span><i class="legend-dot" style="background:#00c853;"></i>Take-Profit</span>
         <span><i class="legend-dot" style="background:#ff3d57;"></i>Stop-Loss / Ликвидация</span>
       </div>
 
-      <!-- Активная позиция -->
       <div class="pos-box">
         <div class="pos-item">
           <span>Тип сделки</span>
@@ -330,7 +319,6 @@
       </div>
     </div>
 
-    <!-- Правая колонка: Фьючерсы с рисками (TP/SL) и Спот -->
     <div class="card">
       <div class="trade-block">
         <div class="card-header" style="margin-bottom:6px;">
@@ -352,15 +340,14 @@
           <button onclick="setFuturesPercent(1.00)">100%</button>
         </div>
 
-        <!-- Поля рисков, которые сразу отображаются линиями на графике -->
         <div class="risk-grid">
           <div>
             <label class="field-label green-text">Take-Profit (курс цели, ₽)</label>
-            <input type="number" id="tpInput" step="0.0001" min="0" placeholder="Например: 0.5500" oninput="drawChart(); updateRiskBadge();">
+            <input type="number" id="tpInput" step="0.0001" min="0" placeholder="Например: 0.5800" oninput="drawChart(); updateRiskBadge();">
           </div>
           <div>
             <label class="field-label red-text">Stop-Loss (курс риска, ₽)</label>
-            <input type="number" id="slInput" step="0.0001" min="0" placeholder="Например: 0.4700" oninput="drawChart(); updateRiskBadge();">
+            <input type="number" id="slInput" step="0.0001" min="0" placeholder="Например: 0.3500" oninput="drawChart(); updateRiskBadge();">
           </div>
         </div>
 
@@ -391,7 +378,6 @@
     </div>
   </div>
 
-  <!-- Достижения и титулы -->
   <div class="card">
     <div class="card-header">
       <h3 class="card-title">🎖 Достижения и титулы</h3>
@@ -400,7 +386,6 @@
     <div class="ach-grid" id="achievementsList"></div>
   </div>
 
-  <!-- Переводы и История -->
   <div class="bottom-grid">
     <div class="card">
       <div class="card-header">
@@ -450,7 +435,7 @@
 
 <script>
   const BASE_PRICE = 0.50;
-  const SAVE_KEY = 'shuin_sim_v7';
+  const SAVE_KEY = 'shuin_sim_v9';
 
   const ACHIEVEMENTS = [
     {
@@ -500,7 +485,7 @@
     shc: 0.00,
     avgEntry: 0,
     leverage: 5,
-    position: null, // { side, margin, entry, leverage, liq, tp, sl }
+    position: null,
     history: [],
     usedChecks: [],
     unlockedAch: [],
@@ -522,12 +507,13 @@
     window._toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
 
+  // Генератор курса: диапазон от ~0.18 ₽ до ~0.82 ₽ (регулярно падает ниже 0.50 ₽ и отскакивает выше)
   function getPriceAtSecond(sec) {
-    const w1 = Math.sin(sec * 0.045) * 0.035;
-    const w2 = Math.sin(sec * 0.17 + 1.3) * 0.018;
-    const w3 = Math.cos(sec * 0.53 + 0.7) * 0.009;
-    const trend = Math.sin(sec * 0.004) * 0.08;
-    const raw = BASE_PRICE + w1 + w2 + w3 + trend;
+    const macroCycle = Math.sin(sec * 0.05) * 0.18;    // ±0.18 ₽
+    const midWave = Math.cos(sec * 0.14 + 0.5) * 0.09; // ±0.09 ₽
+    const fastWave = Math.sin(sec * 0.35 + 1.2) * 0.035;
+    const microRipple = Math.cos(sec * 0.85) * 0.012;
+    const raw = BASE_PRICE + macroCycle + midWave + fastWave + microRipple;
     return Math.max(0.05, Number(raw.toFixed(4)));
   }
 
@@ -877,7 +863,7 @@
     const levels = getActiveOrPreviewLevels();
     const prices = priceHistory.map(p => p.price);
 
-    const scaleValues = [...prices];
+    const scaleValues = [...prices, BASE_PRICE];
     if (levels.entry) scaleValues.push(levels.entry);
     if (levels.tp) scaleValues.push(levels.tp);
     if (levels.sl) scaleValues.push(levels.sl);
@@ -909,6 +895,19 @@
       ctx.fillText(priceVal.toFixed(4), w - padRight + 6, y + 4);
     }
 
+    const yBase = toY(BASE_PRICE);
+    if (yBase >= 0 && yBase <= h) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(139, 148, 158, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, yBase);
+      ctx.lineTo(w - padRight, yBase);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (levels.entry) {
       drawHorizontalLevel(ctx, w, toY(levels.entry), '#f5b041', `Вход ${levels.entry.toFixed(4)}`, true);
     }
@@ -924,7 +923,8 @@
       drawHorizontalLevel(ctx, w, toY(levels.liq), '#ff3d57', `Ликв. ${levels.liq.toFixed(4)}`, false);
     }
 
-    ctx.strokeStyle = '#2f81f7';
+    const lineColor = currentPrice < BASE_PRICE ? '#ff3d57' : '#2f81f7';
+    ctx.strokeStyle = lineColor;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     let lastX = 0, lastY = 0;
@@ -938,12 +938,12 @@
     });
     ctx.stroke();
 
-    ctx.fillStyle = '#2f81f7';
+    ctx.fillStyle = lineColor;
     ctx.beginPath();
     ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#2f81f7';
+    ctx.fillStyle = lineColor;
     ctx.fillRect(w - padRight + 2, lastY - 9, padRight - 4, 18);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px system-ui, sans-serif';
@@ -951,7 +951,9 @@
   }
 
   function updateUI() {
-    document.getElementById('priceDisplay').textContent = `${currentPrice.toFixed(4)} ₽`;
+    const priceEl = document.getElementById('priceDisplay');
+    priceEl.textContent = `${currentPrice.toFixed(4)} ₽`;
+    priceEl.className = 'current-price ' + (currentPrice < BASE_PRICE ? 'red-text' : '');
     document.title = `${currentPrice.toFixed(4)} ₽ | Шуин (SHC)`;
 
     const pctDiff = ((currentPrice - BASE_PRICE) / BASE_PRICE) * 100;

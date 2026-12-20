@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Шуин (ШКоинс / SHC) — Единый онлайн-курс</title>
+  <title>Шуин (ШКоинс / SHC) — Реалистичный рынок</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -181,6 +181,14 @@
     .pct-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+    .fee-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
     .ach-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -234,10 +242,10 @@
       <div>
         <div class="title-row">
           <h1>Шуин (ШКоинс)</h1>
-          <span class="badge-live">● LIVE Синхронизация</span>
+          <span class="badge-live">● LIVE Реалистичный рынок</span>
           <span class="badge-rank" id="userRankBadge">Новичок</span>
         </div>
-        <div class="sub-info">Тикер: SHC • Старт 100 ₽ без сброса (+5 ₽ при обнулении)</div>
+        <div class="sub-info">Тикер: SHC • Рыночный спред 0.3% + комиссия 0.15% • Непредсказуемый курс (как BTC)</div>
       </div>
     </div>
     <div class="price-box">
@@ -310,7 +318,7 @@
           <strong id="posLiq">—</strong>
         </div>
         <div class="pos-item">
-          <span>Прибыль (PnL)</span>
+          <span>Чистый PnL</span>
           <strong id="posPnl">0.00 ₽ (0%)</strong>
         </div>
         <div>
@@ -332,7 +340,7 @@
 
         <label class="field-label">Сумма залога в RUB (₽)</label>
         <div class="input-row">
-          <input type="number" id="futuresMarginInput" step="0.01" min="0" placeholder="Например: 20">
+          <input type="number" id="futuresMarginInput" step="0.01" min="0" placeholder="Макс. залог на сделку: 500 ₽">
         </div>
         <div class="pct-row">
           <button onclick="setFuturesPercent(0.25)">25%</button>
@@ -343,17 +351,21 @@
         <div class="risk-grid">
           <div>
             <label class="field-label green-text">Take-Profit (курс цели, ₽)</label>
-            <input type="number" id="tpInput" step="0.0001" min="0" placeholder="Например: 0.5800" oninput="drawChart(); updateRiskBadge();">
+            <input type="number" id="tpInput" step="0.0001" min="0" placeholder="Например: 0.5400" oninput="drawChart(); updateRiskBadge();">
           </div>
           <div>
             <label class="field-label red-text">Stop-Loss (курс риска, ₽)</label>
-            <input type="number" id="slInput" step="0.0001" min="0" placeholder="Например: 0.3500" oninput="drawChart(); updateRiskBadge();">
+            <input type="number" id="slInput" step="0.0001" min="0" placeholder="Например: 0.4500" oninput="drawChart(); updateRiskBadge();">
           </div>
         </div>
 
         <div class="action-row" style="margin-top:8px;">
           <button class="btn-green" onclick="openFutures('LONG')">Лонг (Рост ↑)</button>
           <button class="btn-red" onclick="openFutures('SHORT')">Шорт (Падение ↓)</button>
+        </div>
+        <div class="fee-hint">
+          <span>Комиссия биржи: 0.15% от объёма</span>
+          <span>Лимит залога: 500 ₽</span>
         </div>
       </div>
 
@@ -373,6 +385,10 @@
         <div class="action-row">
           <button class="btn-green" onclick="buySpot()">Купить за ₽</button>
           <button class="btn-red" onclick="sellSpot()">Продать SHC</button>
+        </div>
+        <div class="fee-hint">
+          <span>Спред покупки/продажи: 0.30%</span>
+          <span>Комиссия: 0.15%</span>
         </div>
       </div>
     </div>
@@ -435,14 +451,17 @@
 
 <script>
   const BASE_PRICE = 0.50;
-  const SAVE_KEY = 'shuin_sim_v9';
+  const SAVE_KEY = 'shuin_sim_hardcore_v1';
+  const FEE_RATE = 0.0015;      // 0.15% биржевая комиссия на вход и выход
+  const SPREAD_HALF = 0.0015;   // 0.30% суммарный спред (покупка чуть дороже, продажа чуть дешевле)
+  const MAX_MARGIN = 500.00;    // Ограничение ликвидности стакана на одну фьючерсную сделку
 
   const ACHIEVEMENTS = [
     {
       id: 'first_profit',
       icon: '📈',
       name: 'Первая прибыльная сделка',
-      desc: 'Закрыть любую сделку на споте или фьючерсах в плюс',
+      desc: 'Закрыть любую сделку с чистой прибылью после комиссий',
       reward: 'Награда: Титул «В плюсе»',
       badge: 'В плюсе'
     },
@@ -465,8 +484,8 @@
     {
       id: 'x10_win',
       icon: '⚡',
-      name: 'Мастер плеча x10',
-      desc: 'Закрыть прибыльный фьючерс с максимальным плечом x10',
+      name: 'Выживший на x10',
+      desc: 'Закрыть прибыльный фьючерс x10 без сквиза и ликвидации',
       reward: 'Награда: Титул «Адреналин x10»',
       badge: 'Адреналин x10'
     },
@@ -507,14 +526,38 @@
     window._toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
 
-  // Генератор курса: диапазон от ~0.18 ₽ до ~0.82 ₽ (регулярно падает ниже 0.50 ₽ и отскакивает выше)
+  // Детерминированный псевдослучайный шум по номеру секунды (одинаковый у всех, но непредсказуемый как BTC)
+  function hashNoise(n) {
+    const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return (x - Math.floor(x)) * 2 - 1; // от -1 до +1
+  }
+
+  // Реалистичное случайное блуждание (Random Walk) с боковиками, ложными пробоями и сквизами
   function getPriceAtSecond(sec) {
-    const macroCycle = Math.sin(sec * 0.05) * 0.18;    // ±0.18 ₽
-    const midWave = Math.cos(sec * 0.14 + 0.5) * 0.09; // ±0.09 ₽
-    const fastWave = Math.sin(sec * 0.35 + 1.2) * 0.035;
-    const microRipple = Math.cos(sec * 0.85) * 0.012;
-    const raw = BASE_PRICE + macroCycle + midWave + fastWave + microRipple;
-    return Math.max(0.05, Number(raw.toFixed(4)));
+    const epochLen = 3600; // якорение к 0.50 ₽ каждый час, чтобы цена не уходила в бесконечность
+    const startSec = Math.floor(sec / epochLen) * epochLen;
+    let p = BASE_PRICE;
+
+    for (let s = startSec + 1; s <= sec; s++) {
+      const r1 = hashNoise(s);
+      const r2 = hashNoise(s * 0.31 + 17);
+      const r3 = hashNoise(Math.floor(s / 15) + 99); // меняющийся локальный тренд каждые 15 сек
+
+      // Базовый рыночный шум (±0.7%) + сдвиг тренда
+      let stepPct = r1 * 0.0065 + r3 * 0.0022;
+
+      // Внезапные «вертолёты» / сквизы (как на крипторынке, ~6% вероятность каждую секунду)
+      if (Math.abs(r2) > 0.94) {
+        stepPct += Math.sign(r1) * 0.028; // резкий прострел ±2.8% за секунду (выбивает плечи x10)
+      }
+
+      // Мягкий возврат к диапазону 0.18 – 0.85 ₽
+      const gravity = (BASE_PRICE - p) * 0.004;
+      p = p * (1 + stepPct) + gravity;
+      p = Math.max(0.08, Math.min(1.40, p));
+    }
+
+    return Number(p.toFixed(4));
   }
 
   function initHistory() {
@@ -543,7 +586,7 @@
     const posMargin = state.position ? state.position.margin : 0;
     const total = state.rub + spotVal + posMargin;
 
-    if (!state.position && total < 0.01) {
+    if (!state.position && total < 0.05) {
       state.rub = 5.00;
       unlockAchievement('phoenix');
       saveState();
@@ -554,46 +597,57 @@
   function calcFuturesPnl() {
     if (!state.position) return 0;
     const { side, margin, entry, leverage } = state.position;
+    const positionVolume = margin * leverage;
     const diffRatio = (currentPrice - entry) / entry;
     const mult = side === 'LONG' ? 1 : -1;
-    return margin * leverage * diffRatio * mult;
+    const grossPnl = positionVolume * diffRatio * mult;
+    const closeFee = positionVolume * FEE_RATE; // комиссия при закрытии
+    return grossPnl - closeFee;
   }
 
   function getTotalEquity() {
-    let eq = state.rub + state.shc * currentPrice;
+    let eq = state.rub + state.shc * currentPrice * (1 - SPREAD_HALF);
     if (state.position) {
-      eq += state.position.margin + calcFuturesPnl();
+      eq += Math.max(0, state.position.margin + calcFuturesPnl());
     }
     return Math.max(0, eq);
   }
 
+  // Спот: покупка с учётом спреда и комиссии
   function buySpot() {
     const rubToSpend = parseFloat(document.getElementById('spotAmountInput').value);
     if (!rubToSpend || rubToSpend <= 0) return showToast('Введите сумму в ₽');
     if (rubToSpend > state.rub + 0.001) return showToast('Недостаточно рублей на балансе');
 
     const actualRub = Math.min(rubToSpend, state.rub);
-    const boughtShc = actualRub / currentPrice;
+    const fee = actualRub * FEE_RATE;
+    const netRub = actualRub - fee;
+    const askPrice = currentPrice * (1 + SPREAD_HALF); // покупка по цене Ask (чуть выше рынка)
+    const boughtShc = netRub / askPrice;
 
     const totalCost = (state.shc * state.avgEntry) + actualRub;
     state.shc += boughtShc;
     state.avgEntry = state.shc > 0 ? totalCost / state.shc : 0;
     state.rub -= actualRub;
 
-    addHistory('Спот Покупка', `+${boughtShc.toFixed(2)} SHC по ${currentPrice.toFixed(4)} ₽`, 0);
+    addHistory('Спот Покупка', `+${boughtShc.toFixed(2)} SHC по ${askPrice.toFixed(4)} ₽ (ком. ${fee.toFixed(2)} ₽)`, 0);
     document.getElementById('spotAmountInput').value = '';
     saveState();
     updateUI();
   }
 
+  // Спот: продажа с учётом спреда и комиссии
   function sellSpot() {
     const shcToSell = parseFloat(document.getElementById('spotAmountInput').value);
     if (!shcToSell || shcToSell <= 0) return showToast('Введите количество SHC');
     if (shcToSell > state.shc + 0.001) return showToast('Недостаточно монет SHC');
 
     const actualShc = Math.min(shcToSell, state.shc);
-    const receivedRub = actualShc * currentPrice;
-    const pnl = state.avgEntry > 0 ? (currentPrice - state.avgEntry) * actualShc : 0;
+    const bidPrice = currentPrice * (1 - SPREAD_HALF); // продажа по цене Bid (чуть ниже рынка)
+    const grossRub = actualShc * bidPrice;
+    const fee = grossRub * FEE_RATE;
+    const receivedRub = grossRub - fee;
+    const pnl = state.avgEntry > 0 ? receivedRub - (state.avgEntry * actualShc) : 0;
 
     state.shc -= actualShc;
     state.rub += receivedRub;
@@ -602,8 +656,8 @@
       state.avgEntry = 0;
     }
 
-    if (pnl > 0) unlockAchievement('first_profit');
-    addHistory('Спот Продажа', `-${actualShc.toFixed(2)} SHC по ${currentPrice.toFixed(4)} ₽`, pnl);
+    if (pnl > 0.01) unlockAchievement('first_profit');
+    addHistory('Спот Продажа', `-${actualShc.toFixed(2)} SHC по ${bidPrice.toFixed(4)} ₽`, pnl);
     document.getElementById('spotAmountInput').value = '';
     checkZeroBalanceRescue();
     saveState();
@@ -627,13 +681,15 @@
   }
 
   function setFuturesPercent(pct) {
-    document.getElementById('futuresMarginInput').value = (state.rub * pct).toFixed(2);
+    const val = Math.min(MAX_MARGIN, state.rub * pct);
+    document.getElementById('futuresMarginInput').value = val.toFixed(2);
   }
 
   function openFutures(side) {
     if (state.position) return showToast('Сначала закройте текущую сделку');
     const margin = parseFloat(document.getElementById('futuresMarginInput').value);
-    if (!margin || margin < 0.1) return showToast('Минимальный залог 0.10 ₽');
+    if (!margin || margin < 0.5) return showToast('Минимальный залог 0.50 ₽');
+    if (margin > MAX_MARGIN) return showToast(`Лимит ликвидности: макс. залог ${MAX_MARGIN} ₽ на сделку`);
     if (margin > state.rub + 0.001) return showToast('Недостаточно рублей для залога');
 
     const tpVal = parseFloat(document.getElementById('tpInput').value);
@@ -650,19 +706,31 @@
     }
 
     const actualMargin = Math.min(margin, state.rub);
+    // Сразу удерживается комиссия за открытие позиции от полного объёма сделки
+    const openFee = actualMargin * state.leverage * FEE_RATE;
+    const netMargin = actualMargin - openFee;
+
+    if (netMargin <= 0.1) return showToast('Залог слишком мал для покрытия комиссии');
+
     state.rub -= actualMargin;
 
-    const liqDistance = 1 / state.leverage;
+    // Проскальзывание входа из-за спреда (0.15% не в пользу трейдера)
+    const entryPrice = side === 'LONG'
+      ? currentPrice * (1 + SPREAD_HALF)
+      : currentPrice * (1 - SPREAD_HALF);
+
+    // Реалистичная ликвидация с учётом страхового буфера биржи (наступает при ~85% просадке маржи)
+    const liqDistance = 0.85 / state.leverage;
     const liqPrice = side === 'LONG'
-      ? currentPrice * (1 - liqDistance)
-      : currentPrice * (1 + liqDistance);
+      ? entryPrice * (1 - liqDistance)
+      : entryPrice * (1 + liqDistance);
 
     state.position = {
       side,
-      margin: actualMargin,
-      entry: currentPrice,
+      margin: netMargin,
+      entry: Number(entryPrice.toFixed(4)),
       leverage: state.leverage,
-      liq: Math.max(0.0001, liqPrice),
+      liq: Math.max(0.0001, Number(liqPrice.toFixed(4))),
       tp,
       sl
     };
@@ -670,7 +738,7 @@
     document.getElementById('futuresMarginInput').value = '';
     saveState();
     updateUI();
-    showToast(`Открыт ${side === 'LONG' ? 'ЛОНГ' : 'ШОРТ'} x${state.leverage} по ${currentPrice.toFixed(4)} ₽`);
+    showToast(`Открыт ${side === 'LONG' ? 'ЛОНГ' : 'ШОРТ'} x${state.leverage} (ком. ${openFee.toFixed(2)} ₽)`);
   }
 
   function closeFuturesPosition(reason, isLiquidated = false) {
@@ -682,7 +750,7 @@
     state.rub += payout;
     state.position = null;
 
-    if (!isLiquidated && pnl > 0) {
+    if (!isLiquidated && pnl > 0.01) {
       unlockAchievement('first_profit');
       if (side === 'SHORT') unlockAchievement('short_master');
       if (leverage >= 10) unlockAchievement('x10_win');

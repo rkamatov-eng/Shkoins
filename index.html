@@ -186,31 +186,18 @@
     .pct-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Лидерборд и Достижения */
-    .meta-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 14px; margin-bottom: 14px;
-    }
-
-    .lb-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; background: var(--inner);
-      border: 1px solid transparent; border-radius: 10px;
-      margin-bottom: 6px; font-size: 13px;
-    }
-    .lb-row.is-me { border-color: var(--blue); background: rgba(47, 129, 247, 0.12); }
-
-    .title-badge {
-      display: inline-block; font-size: 11px; padding: 2px 7px;
-      border-radius: 6px; background: #21262d; color: #79c0ff;
-      margin-left: 6px; font-weight: 600;
+    /* Достижения */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
     }
 
     .ach-item {
       display: flex; align-items: center; gap: 10px;
       padding: 9px 12px; background: var(--inner);
       border: 1px solid transparent; border-radius: 10px;
-      margin-bottom: 6px; opacity: 0.45; transition: 0.2s;
+      opacity: 0.45; transition: 0.2s;
     }
     .ach-item.unlocked {
       opacity: 1; border-color: var(--gold);
@@ -220,7 +207,7 @@
     .ach-reward { font-size: 11px; color: var(--gold); font-weight: 600; margin-top: 2px; }
 
     /* Переводы и История */
-    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
 
     .history-list { max-height: 270px; overflow-y: auto; }
@@ -404,23 +391,13 @@
     </div>
   </div>
 
-  <!-- Лидерборд и Достижения -->
-  <div class="meta-grid">
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">🏆 Таблица лидеров (Топ трейдеров)</h3>
-        <button onclick="changeNickname()" style="font-size:11px;padding:4px 8px;">✎ Сменить ник</button>
-      </div>
-      <div id="leaderboardList"></div>
+  <!-- Достижения и титулы -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">🎖 Достижения и титулы</h3>
+      <span style="font-size:12px;color:var(--muted);" id="achCounter">0 / 5</span>
     </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">🎖 Достижения и титулы</h3>
-        <span style="font-size:12px;color:var(--muted);" id="achCounter">0 / 5</span>
-      </div>
-      <div id="achievementsList"></div>
-    </div>
+    <div class="ach-grid" id="achievementsList"></div>
   </div>
 
   <!-- Переводы и История -->
@@ -473,7 +450,7 @@
 
 <script>
   const BASE_PRICE = 0.50;
-  const SAVE_KEY = 'shuin_sim_v6';
+  const SAVE_KEY = 'shuin_sim_v7';
 
   const ACHIEVEMENTS = [
     {
@@ -518,14 +495,6 @@
     }
   ];
 
-  const RIVALS = [
-    { name: 'CryptoVolk', base: 415.00, badge: '👑 Трейдер' },
-    { name: 'Satoshi_RU', base: 278.50, badge: 'Медведь SHC' },
-    { name: 'Hodler777',  base: 165.40, badge: 'В плюсе' },
-    { name: 'X10_Master', base: 525.20, badge: 'Адреналин x10' },
-    { name: 'HamsterPro', base: 86.10,  badge: 'Новичок' }
-  ];
-
   let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || {
     rub: 100.00,
     shc: 0.00,
@@ -534,7 +503,6 @@
     position: null, // { side, margin, entry, leverage, liq, tp, sl }
     history: [],
     usedChecks: [],
-    nickname: 'Вы (Игрок)',
     unlockedAch: [],
     activeTitle: 'Новичок'
   };
@@ -811,15 +779,6 @@
     if (state.history.length > 40) state.history.pop();
   }
 
-  function changeNickname() {
-    const next = prompt('Введите ваш никнейм для таблицы лидеров:', state.nickname);
-    if (next && next.trim()) {
-      state.nickname = next.trim().slice(0, 18);
-      saveState();
-      renderLeaderboard(getTotalEquity());
-    }
-  }
-
   function renderAchievements() {
     const el = document.getElementById('achievementsList');
     document.getElementById('achCounter').textContent = `${state.unlockedAch.length} / ${ACHIEVEMENTS.length}`;
@@ -837,37 +796,6 @@
         </div>
       `;
     }).join('');
-  }
-
-  function renderLeaderboard(myEquity) {
-    const el = document.getElementById('leaderboardList');
-    const wave = Math.sin(Date.now() / 45000);
-
-    const list = RIVALS.map((r, idx) => ({
-      name: r.name,
-      badge: r.badge,
-      capital: Math.max(15, r.base + wave * (idx + 1) * 5.2),
-      isMe: false
-    }));
-
-    list.push({
-      name: state.nickname,
-      badge: state.activeTitle,
-      capital: myEquity,
-      isMe: true
-    });
-
-    list.sort((a, b) => b.capital - a.capital);
-
-    el.innerHTML = list.map((p, i) => `
-      <div class="lb-row ${p.isMe ? 'is-me' : ''}">
-        <div>
-          <strong>#${i + 1}</strong> ${p.name}
-          <span class="title-badge">${p.badge}</span>
-        </div>
-        <div class="green-text" style="font-weight:700;">${p.capital.toFixed(2)} ₽</div>
-      </div>
-    `).join('');
   }
 
   function getActiveOrPreviewLevels() {
@@ -923,7 +851,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Плашка с подписью уровня прямо на графике
     ctx.fillStyle = color;
     const textWidth = ctx.measureText(label).width + 10;
     const boxY = Math.max(2, Math.min(ctx.canvas.height / (window.devicePixelRatio || 1) - 18, y - 9));
@@ -950,7 +877,6 @@
     const levels = getActiveOrPreviewLevels();
     const prices = priceHistory.map(p => p.price);
 
-    // Включаем уровни рисков в диапазон масштаба, чтобы их всегда было видно возле линии курса
     const scaleValues = [...prices];
     if (levels.entry) scaleValues.push(levels.entry);
     if (levels.tp) scaleValues.push(levels.tp);
@@ -965,7 +891,6 @@
     const plotW = w - padLeft - padRight;
     const toY = val => h - padY - ((val - minP) / range) * (h - padY * 2);
 
-    // Сетка и ценовая шкала справа
     ctx.strokeStyle = '#1e2533';
     ctx.lineWidth = 1;
     ctx.font = '11px system-ui, sans-serif';
@@ -984,7 +909,6 @@
       ctx.fillText(priceVal.toFixed(4), w - padRight + 6, y + 4);
     }
 
-    // Отрисовка уровней входа и рисков (TP / SL / Ликвидация)
     if (levels.entry) {
       drawHorizontalLevel(ctx, w, toY(levels.entry), '#f5b041', `Вход ${levels.entry.toFixed(4)}`, true);
     }
@@ -1000,7 +924,6 @@
       drawHorizontalLevel(ctx, w, toY(levels.liq), '#ff3d57', `Ликв. ${levels.liq.toFixed(4)}`, false);
     }
 
-    // Линия курса
     ctx.strokeStyle = '#2f81f7';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -1015,7 +938,6 @@
     });
     ctx.stroke();
 
-    // Текущая точка курса и метка цены справа
     ctx.fillStyle = '#2f81f7';
     ctx.beginPath();
     ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
@@ -1107,7 +1029,6 @@
     }
 
     updateRiskBadge();
-    renderLeaderboard(totalEq);
     drawChart();
   }
 
@@ -1124,19 +1045,16 @@
 
       if (state.position) {
         const { side, liq, tp, sl } = state.position;
-        // 1. Ликвидация
         if ((side === 'LONG' && currentPrice <= liq) || (side === 'SHORT' && currentPrice >= liq)) {
           showToast('💥 Позиция ликвидирована!');
           closeFuturesPosition('Ликвидация', true);
           return;
         }
-        // 2. Take-Profit
         if (tp && ((side === 'LONG' && currentPrice >= tp) || (side === 'SHORT' && currentPrice <= tp))) {
           showToast('🎯 Сработал Take-Profit!');
           closeFuturesPosition('Take-Profit');
           return;
         }
-        // 3. Stop-Loss
         if (sl && ((side === 'LONG' && currentPrice <= sl) || (side === 'SHORT' && currentPrice >= sl))) {
           showToast('🛑 Сработал Stop-Loss!');
           closeFuturesPosition('Stop-Loss');

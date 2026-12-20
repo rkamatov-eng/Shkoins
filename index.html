@@ -245,7 +245,7 @@
           <span class="badge-live">● LIVE Реалистичный рынок</span>
           <span class="badge-rank" id="userRankBadge">Новичок</span>
         </div>
-        <div class="sub-info">Тикер: SHC • Рыночный спред 0.3% + комиссия 0.15% • Непредсказуемый курс (как BTC)</div>
+        <div class="sub-info">Тикер: SHC • Старт 100 ₽ без сброса и без автопополнения • Спред 0.3% + комиссия 0.15%</div>
       </div>
     </div>
     <div class="price-box">
@@ -397,7 +397,7 @@
   <div class="card">
     <div class="card-header">
       <h3 class="card-title">🎖 Достижения и титулы</h3>
-      <span style="font-size:12px;color:var(--muted);" id="achCounter">0 / 5</span>
+      <span style="font-size:12px;color:var(--muted);" id="achCounter">0 / 4</span>
     </div>
     <div class="ach-grid" id="achievementsList"></div>
   </div>
@@ -451,10 +451,10 @@
 
 <script>
   const BASE_PRICE = 0.50;
-  const SAVE_KEY = 'shuin_sim_hardcore_v1';
-  const FEE_RATE = 0.0015;      // 0.15% биржевая комиссия на вход и выход
-  const SPREAD_HALF = 0.0015;   // 0.30% суммарный спред (покупка чуть дороже, продажа чуть дешевле)
-  const MAX_MARGIN = 500.00;    // Ограничение ликвидности стакана на одну фьючерсную сделку
+  const SAVE_KEY = 'shuin_sim_hardcore_no_rescue_v1';
+  const FEE_RATE = 0.0015;
+  const SPREAD_HALF = 0.0015;
+  const MAX_MARGIN = 500.00;
 
   const ACHIEVEMENTS = [
     {
@@ -488,14 +488,6 @@
       desc: 'Закрыть прибыльный фьючерс x10 без сквиза и ликвидации',
       reward: 'Награда: Титул «Адреналин x10»',
       badge: 'Адреналин x10'
-    },
-    {
-      id: 'phoenix',
-      icon: '🔥',
-      name: 'Феникс',
-      desc: 'Обнулить баланс и получить спасительные 5.00 ₽',
-      reward: 'Награда: Титул «Из пепла»',
-      badge: 'Из пепла'
     }
   ];
 
@@ -526,35 +518,31 @@
     window._toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
 
-  // Детерминированный псевдослучайный шум по номеру секунды (одинаковый у всех, но непредсказуемый как BTC)
   function hashNoise(n) {
     const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-    return (x - Math.floor(x)) * 2 - 1; // от -1 до +1
+    return (x - Math.floor(x)) * 2 - 1;
   }
 
-  // Реалистичное случайное блуждание (Random Walk) с боковиками, ложными пробоями и сквизами
+  // Реалистичный курс с глубокими падениями ниже 0.50 ₽ и слабой гравитацией
   function getPriceAtSecond(sec) {
-    const epochLen = 3600; // якорение к 0.50 ₽ каждый час, чтобы цена не уходила в бесконечность
+    const epochLen = 3600;
     const startSec = Math.floor(sec / epochLen) * epochLen;
     let p = BASE_PRICE;
 
     for (let s = startSec + 1; s <= sec; s++) {
       const r1 = hashNoise(s);
       const r2 = hashNoise(s * 0.31 + 17);
-      const r3 = hashNoise(Math.floor(s / 15) + 99); // меняющийся локальный тренд каждые 15 сек
+      const r3 = hashNoise(Math.floor(s / 20) + 99);
 
-      // Базовый рыночный шум (±0.7%) + сдвиг тренда
-      let stepPct = r1 * 0.0065 + r3 * 0.0022;
+      let stepPct = r1 * 0.007 + r3 * 0.0045;
 
-      // Внезапные «вертолёты» / сквизы (как на крипторынке, ~6% вероятность каждую секунду)
-      if (Math.abs(r2) > 0.94) {
-        stepPct += Math.sign(r1) * 0.028; // резкий прострел ±2.8% за секунду (выбивает плечи x10)
+      if (Math.abs(r2) > 0.93) {
+        stepPct += Math.sign(r1) * 0.045;
       }
 
-      // Мягкий возврат к диапазону 0.18 – 0.85 ₽
-      const gravity = (BASE_PRICE - p) * 0.004;
+      const gravity = (BASE_PRICE - p) * 0.0006;
       p = p * (1 + stepPct) + gravity;
-      p = Math.max(0.08, Math.min(1.40, p));
+      p = Math.max(0.05, Math.min(1.50, p));
     }
 
     return Number(p.toFixed(4));
@@ -581,19 +569,6 @@
     renderAchievements();
   }
 
-  function checkZeroBalanceRescue() {
-    const spotVal = state.shc * currentPrice;
-    const posMargin = state.position ? state.position.margin : 0;
-    const total = state.rub + spotVal + posMargin;
-
-    if (!state.position && total < 0.05) {
-      state.rub = 5.00;
-      unlockAchievement('phoenix');
-      saveState();
-      showToast('🛟 Баланс обнулился! Начислено 5.00 ₽ для продолжения торговли.');
-    }
-  }
-
   function calcFuturesPnl() {
     if (!state.position) return 0;
     const { side, margin, entry, leverage } = state.position;
@@ -601,7 +576,7 @@
     const diffRatio = (currentPrice - entry) / entry;
     const mult = side === 'LONG' ? 1 : -1;
     const grossPnl = positionVolume * diffRatio * mult;
-    const closeFee = positionVolume * FEE_RATE; // комиссия при закрытии
+    const closeFee = positionVolume * FEE_RATE;
     return grossPnl - closeFee;
   }
 
@@ -613,7 +588,6 @@
     return Math.max(0, eq);
   }
 
-  // Спот: покупка с учётом спреда и комиссии
   function buySpot() {
     const rubToSpend = parseFloat(document.getElementById('spotAmountInput').value);
     if (!rubToSpend || rubToSpend <= 0) return showToast('Введите сумму в ₽');
@@ -622,7 +596,7 @@
     const actualRub = Math.min(rubToSpend, state.rub);
     const fee = actualRub * FEE_RATE;
     const netRub = actualRub - fee;
-    const askPrice = currentPrice * (1 + SPREAD_HALF); // покупка по цене Ask (чуть выше рынка)
+    const askPrice = currentPrice * (1 + SPREAD_HALF);
     const boughtShc = netRub / askPrice;
 
     const totalCost = (state.shc * state.avgEntry) + actualRub;
@@ -636,14 +610,13 @@
     updateUI();
   }
 
-  // Спот: продажа с учётом спреда и комиссии
   function sellSpot() {
     const shcToSell = parseFloat(document.getElementById('spotAmountInput').value);
     if (!shcToSell || shcToSell <= 0) return showToast('Введите количество SHC');
     if (shcToSell > state.shc + 0.001) return showToast('Недостаточно монет SHC');
 
     const actualShc = Math.min(shcToSell, state.shc);
-    const bidPrice = currentPrice * (1 - SPREAD_HALF); // продажа по цене Bid (чуть ниже рынка)
+    const bidPrice = currentPrice * (1 - SPREAD_HALF);
     const grossRub = actualShc * bidPrice;
     const fee = grossRub * FEE_RATE;
     const receivedRub = grossRub - fee;
@@ -659,7 +632,6 @@
     if (pnl > 0.01) unlockAchievement('first_profit');
     addHistory('Спот Продажа', `-${actualShc.toFixed(2)} SHC по ${bidPrice.toFixed(4)} ₽`, pnl);
     document.getElementById('spotAmountInput').value = '';
-    checkZeroBalanceRescue();
     saveState();
     updateUI();
   }
@@ -706,7 +678,6 @@
     }
 
     const actualMargin = Math.min(margin, state.rub);
-    // Сразу удерживается комиссия за открытие позиции от полного объёма сделки
     const openFee = actualMargin * state.leverage * FEE_RATE;
     const netMargin = actualMargin - openFee;
 
@@ -714,12 +685,10 @@
 
     state.rub -= actualMargin;
 
-    // Проскальзывание входа из-за спреда (0.15% не в пользу трейдера)
     const entryPrice = side === 'LONG'
       ? currentPrice * (1 + SPREAD_HALF)
       : currentPrice * (1 - SPREAD_HALF);
 
-    // Реалистичная ликвидация с учётом страхового буфера биржи (наступает при ~85% просадке маржи)
     const liqDistance = 0.85 / state.leverage;
     const liqPrice = side === 'LONG'
       ? entryPrice * (1 - liqDistance)
@@ -762,7 +731,6 @@
       pnl
     );
 
-    checkZeroBalanceRescue();
     saveState();
     updateUI();
   }
@@ -790,7 +758,6 @@
     document.getElementById('transferAmount').value = '';
 
     addHistory('Чек создан', `-${payload.a} ${currency}`, 0);
-    checkZeroBalanceRescue();
     saveState();
     updateUI();
     showToast('Чек создан без комиссии! Скопируйте код.');
@@ -1139,7 +1106,6 @@
   initHistory();
   setLeverage(state.leverage);
   renderAchievements();
-  checkZeroBalanceRescue();
   updateUI();
   setInterval(tick, 500);
   window.addEventListener('resize', drawChart);
